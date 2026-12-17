@@ -51,7 +51,7 @@ const CONFIG = {
   gymSeconds: 10,                                        // 강당 카드 한 장의 시간(초)
   melody:     { speed: 1.6, lengths: [5, 6, 8] },        // 음악실 멜로디: 단계별 음 개수
   beaker:     { speed: 1.9, success: 3, failPass: 6 },   // 과학실 수상한 용액: 만들 용액 개수(초록, 분홍, 보라), 통과시킬 실패 횟수
-  chase:      { speed: 1.15, seconds: 45 }               // 각리스퀘어 추격전: 달리는 시간(초)
+  chase:      { speed: 1.15, seconds: 56, first: 26 }    // 각리스퀘어 추격전: 달리는 시간(초). first 초에 닭을 잡고, 끝에 칠면조를 잡는다
 };
 
 /* 문제
@@ -520,6 +520,10 @@ input:focus{outline:4px solid var(--yel)}
 @media (max-height:610px){.glass{width:42%;left:10%}}
 /* 추격전 안내 세 칸, 딸기 10칸 */
 .how.three{grid-template-columns:1fr 1fr 1fr;gap:7px}.how.three svg{width:38px;height:34px}.how.three .pics{gap:0}.berry .words b{font-size:18px;padding:3px 9px}.berry .words{gap:7px}
+/* 추격전 두 마리 */
+.gap .ck{position:absolute;top:0;width:34px;height:36px}.gap .ck.got{opacity:0;transform:scale(1.8);transition:opacity .4s,transform .4s}
+.chase .duo{display:flex;justify-content:center;gap:26px;margin:0}.chase .duo span{display:flex;align-items:center;gap:6px}.chase .duo svg{width:40px;height:48px}
+.chase .veil .panel{gap:9px;padding:13px 18px 18px}.chase .how.three svg{height:30px}
 
 /* 장면 전환, 가로 안내 */
 #wipe{position:absolute;inset:0;z-index:50;pointer-events:none;background:var(--red);transform:translateX(-110%)}
@@ -688,6 +692,7 @@ const Snd=(()=>{
     clang(o,t){[1320,2210,3170].forEach(f=>osc(o,"square",f,t,.5,.07));osc(o,"triangle",880,t,.4,.25);},
     shield(o,t){[523,784,1175].forEach((f,i)=>osc(o,"triangle",f,t+i*.06,.3,.25));},
     // 칠면조 울음: 과학실에서 이름을 맞힌 뒤의 장면에서만 부른다
+    cluck(o,t){for(let i=0;i<4;i++)osc(o,"square",620+i*30,t+i*.11,.07,.2,430);osc(o,"sawtooth",700,t+.46,.3,.3,1150);osc(o,"square",350,t+.46,.3,.12,575);},
     gobble(o,t){for(let i=0;i<9;i++){const f=760-i*34;osc(o,"sawtooth",f,t+i*.062,.06,.36,f*.6);osc(o,"square",f*.5,t+i*.062,.05,.2,f*.4);}},
     win(o,t){[523,659,784,1047].forEach((f,i)=>{osc(o,"square",f,t+i*.1,i===3?.7:.16,.12);osc(o,"triangle",f/2,t+i*.1,i===3?.7:.16,.25);});}
   };
@@ -921,8 +926,8 @@ const LID=svg("0 0 260 150",`<defs><linearGradient id="ld" x1="0" x2="1" y2=".5"
 /* ───────── 대사: [누구, 글, (보여 줄 때 할 일)] ───────── */
 function talk(lines,done){
   let i=0;const t=el("talk");over.append(t);
-  const show=()=>{const[id,text,fn]=lines[i];if(fn)fn();const pic=id===null?"":id==="memo"?`<div class="memo">${food("cutlet")}</div>`:`<div class="pic">${id==="turkey"?svg("10 0 200 200",inner(bird(1))):chara(id,"0 0 200 200")}</div>`,name=id===null?"사건 기록":id==="memo"?"쪽지":id==="turkey"?"칠면조":PEOPLE[id].name;
-    t.innerHTML=`<div class="box">${pic}<div class="who ${id===null?"nar":""}">${name}</div>${text}<div class="more">탭하면 계속 ▶</div></div>`;if(id==="turkey"&&i)Snd.fx("gobble");};
+  const show=()=>{const[id,text,fn]=lines[i];if(fn)fn();const pic=id===null?"":id==="memo"?`<div class="memo">${food("cutlet")}</div>`:`<div class="pic">${id==="turkey"?svg("10 0 200 200",inner(bird(1))):id==="chicken"?svg("10 0 200 200",inner(hen(1))):chara(id,"0 0 200 200")}</div>`,name=id===null?"사건 기록":id==="memo"?"쪽지":id==="turkey"?"칠면조":id==="chicken"?"닭":PEOPLE[id].name;
+    t.innerHTML=`<div class="box">${pic}<div class="who ${id===null?"nar":""}">${name}</div>${text}<div class="more">탭하면 계속 ▶</div></div>`;if(id==="turkey"&&i)Snd.fx("gobble");if(id==="chicken")Snd.fx("cluck");};
   show();t.addEventListener("click",()=>{Snd.fx("tap");if(++i<lines.length)show();else{t.remove();done&&done();}});
 }
 const inner=s=>s.replace(/^<svg[^>]*>|<\/svg>$/g,"");
@@ -1140,6 +1145,17 @@ function bird(ph,throwing){ // 도망치며 돌아보는 칠면조
   <path d="M74 58L100 48M146 58L120 48" ${CS} stroke-width="8"/><path d="M148 88C156 98 156 106 149 107C142 106 143 98 148 88Z" fill="#BDF1FF" ${CS} stroke-width="4"/>
   <path d="M98 88H122L110 106Z" fill="#FFB938" ${CS} stroke-width="5"/><path d="M110 102C122 108 124 130 114 134C104 132 104 112 110 102Z" fill="#E5352B" ${CS} stroke-width="5"/>
   <path d="M72 40C58 34 60 14 78 16C82 2 104 0 110 10C118 0 140 4 142 16C160 14 162 34 148 40Z" fill="#fff" ${CS}/><path d="M74 38H146V50C124 44 96 44 74 50Z" fill="#EAF0F3" ${CS} stroke-width="5"/>`,'width="220" height="260"');}
+function hen(ph,throwing){ // 도망치며 돌아보는 닭
+  const foot=(x,up)=>{const y=up?222:246,d=`M${x} 200V${y-10}M${x-14} ${y}L${x} ${y-12}L${x+14} ${y}M${x} ${y-12}V${y+2}`;return `<path d="${d}" fill="none" ${CS} stroke-width="14"/><path d="${d}" fill="none" stroke="#F2A13A" stroke-width="6" stroke-linecap="round"/>`;};
+  const wing=(m,up)=>`<g transform="${m<0?"translate(220 0) scale(-1 1)":""}"><g transform="rotate(${up?-118:-18+ph*22} 156 158)"><path d="M148 144C182 142 204 164 200 196C188 194 186 186 180 184C178 194 168 196 162 190C156 194 146 188 144 176Z" fill="#F1E6D2" ${CS}/></g></g>`;
+  return svg("0 0 220 260",`${foot(90,ph<0)}${foot(130,ph>0)}
+  <path d="M110 150C96 122 70 112 60 122C52 130 60 140 70 144C54 142 46 152 54 160C62 168 84 168 110 166C136 168 158 168 166 160C174 152 166 142 150 144C160 140 168 130 160 122C150 112 124 122 110 150Z" fill="#E3D3B8" ${CS}/>
+  <path d="M58 168C58 132 82 118 110 118S162 132 162 168C162 200 138 212 110 212S58 200 58 168Z" fill="#FFFDF6" ${CS}/><path d="M82 182C90 192 100 192 108 183C116 192 128 192 138 182M92 164C98 171 104 171 110 164C116 171 122 171 128 164" fill="none" stroke="#E3D3B8" stroke-width="6" stroke-linecap="round"/>
+  ${wing(1,throwing)}${wing(-1,false)}
+  <path d="M84 42C72 28 80 12 94 20C96 2 116 0 118 16C132 8 144 22 134 42Z" fill="#E5352B" ${CS}/>
+  <path d="M64 84C64 52 84 36 110 36S156 52 156 84S136 124 110 124S64 116 64 84Z" fill="#FFFDF6" ${CS}/>
+  <g fill="#fff" ${CS} stroke-width="5"><circle cx="91" cy="76" r="18"/><circle cx="129" cy="76" r="18"/></g><circle cx="94" cy="80" r="7" fill="${NV}"/><circle cx="126" cy="80" r="7" fill="${NV}"/><path d="M74 50L92 56M146 50L128 56" ${CS} stroke-width="7"/><path d="M152 92C160 102 160 110 153 111C146 110 147 102 152 92Z" fill="#BDF1FF" ${CS} stroke-width="4"/>
+  <path d="M100 112C98 126 103 132 108 126L110 118L112 126C117 132 122 126 120 112Z" fill="#E5352B" ${CS} stroke-width="5"/><path d="M94 92H126L110 116Z" fill="#FFB938" ${CS} stroke-width="5"/><path d="M98 98C106 103 114 103 122 98" fill="none" ${CS} stroke-width="4"/>`,`width="220" height="260"`);}
 // 파리: 날개 두 동작
 const flyArt=up=>`<g fill="rgba(214,243,250,.88)" ${CS} stroke-width="5">${up?'<path d="M54 46C34 34 14 2 34 4C52 6 62 28 62 44Z"/><path d="M86 46C106 34 126 2 106 4C88 6 78 28 78 44Z"/>':'<path d="M52 52C30 56 2 44 10 30C20 18 46 30 60 44Z"/><path d="M88 52C110 56 138 44 130 30C120 18 94 30 80 44Z"/>'}</g>
   <path d="M50 88L38 100M62 94L58 106M90 88L102 100M78 94L82 106" fill="none" ${CS} stroke-width="5"/><ellipse cx="70" cy="70" rx="33" ry="29" fill="#4A586B" ${CS}/><path d="M44 80C56 92 84 92 96 80M50 89C60 97 80 97 90 89" fill="none" stroke="#7FD08A" stroke-width="5" stroke-linecap="round"/>
@@ -1151,26 +1167,28 @@ const THINGS={
   shield:["0 0 120 100",`<rect x="6" y="12" width="108" height="76" rx="20" fill="#DCE3E8" stroke="${NV}" stroke-width="7"/><g fill="#A9B6BF" stroke="#fff" stroke-width="3"><rect x="18" y="24" width="24" height="20" rx="7"/><rect x="48" y="24" width="24" height="20" rx="7"/><rect x="78" y="24" width="24" height="20" rx="7"/><rect x="18" y="51" width="40" height="26" rx="9"/><rect x="64" y="51" width="38" height="26" rx="9"/></g>`]};
 let sprites=null;
 function loadSprites(){ if(sprites)return sprites;
-  const src={p0:runner(-1),p1:runner(0),p2:runner(1),b0:bird(-1),b1:bird(1),t0:bird(-1,true),t1:bird(1,true)};
+  const src={p0:runner(-1),p1:runner(0),p2:runner(1),b0:bird(-1),b1:bird(1),t0:bird(-1,true),t1:bird(1,true),c0:hen(-1),c1:hen(1),d0:hen(-1,true),d1:hen(1,true)};
   for(const k in THINGS){const[vb,b]=THINGS[k],[, ,w,h]=vb.split(" ");src[k]=svg(vb,b,`width="${w}" height="${h}"`);}
   return sprites=Promise.all(Object.entries(src).map(([k,v])=>new Promise(res=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas"),z=2;c.width=im.width*z;c.height=im.height*z;c.getContext("2d").drawImage(im,0,0,c.width,c.height);res([k,c]);};im.onerror=()=>{console.error("그림 불러오기 실패",k);res([k,null]);};im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(v);}))).then(Object.fromEntries);}
 
 /* ───────── 추격전 ───────── */
 SCREENS.chase=(arg={})=>{ // arg.hall 이 있으면 추격 없이 복도만 달린다
   const hall=arg.hall;showBar(hall?"복도":"각리스퀘어");Snd.hush(false);Snd.duck(false);Snd.bgm(hall?"sneak":null);
-  const s=el("screen chase",`<canvas class="fill"></canvas>`+(hall?"":`<div class="gap"><div class="rail"><i></i></div><div class="me">${chara("player","20 10 160 145")}</div><div class="it">${svg("50 0 120 120",bird(1).replace(/^<svg[^>]*>|<\/svg>$/g,""))}</div><div class="m"></div></div>`));
+  const s=el("screen chase",`<canvas class="fill"></canvas>`+(hall?"":`<div class="gap"><div class="rail"><i></i></div><div class="me">${chara("player","20 10 160 145")}</div><div class="ck" style="left:${CONFIG.chase.first/CONFIG.chase.seconds*86}%">${svg("50 0 120 124",inner(hen(1)))}</div><div class="it">${svg("50 0 120 120",bird(1).replace(/^<svg[^>]*>|<\/svg>$/g,""))}</div><div class="m"></div></div>`));
   stage.append(s);
   const cv=$("canvas",s),c=cv.getContext("2d");let W,H,LW,UH,hor,FH,cx,q=2,SP=null;
   const size=()=>{const r=app.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,[1,1.5,2][q]);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);LW=Math.min(W*.29,H*.19);UH=LW*1.12;hor=H*.36;FH=H*.83-hor;cx=W/2;sky=null;if(SP)draw();};
-  const ZP=3,FAR=44,TOTAL=CONFIG.chase.seconds;let sky=null;
-  let run=false,t=0,dist=0,px=0,lane=0,gap=7,bonus=0,slow=0,safe=0,shield=false,items=[],parts=[],bugs=[],nextRow=0,lastLane=0,rowN=0,shake=0,tx=0,thr=0,fast=false,ending=0,ft=0,fn=0,phase=0,jy=0,jv=0,lastWall=false;
+  const ZP=3,FAR=44,TOTAL=CONFIG.chase.seconds,T1=CONFIG.chase.first,AWAY=4.500;let sky=null;
+  let run=false,t=0,dist=0,px=0,lane=0,gap=7,bonus=0,slow=0,safe=0,shield=false,items=[],parts=[],bugs=[],nextRow=0,lastLane=0,rowN=0,shake=0,tx=0,thr=0,fast=false,ending=0,ft=0,fn=0,phase=0,jy=0,jv=0,lastWall=false,got=false,grab=0,gx=0,gz=0,ox=0;
   const speed=()=>(9+3.6*Math.min(1,t/TOTAL))*CONFIG.chase.speed;
   const P=(x,y,z)=>{const p=ZP/z;return[cx+(x-px*.3)*LW*p,hor+FH*p-y*UH*p,p];};
   const quad=(a,b,d,e,f)=>{c.fillStyle=f;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.lineTo(d[0],d[1]);c.lineTo(e[0],e[1]);c.closePath();c.fill();};
   const near=()=>ZP*FH/(H-hor)*.92;
   /* 파리는 한 번에 한 마리만 날아온다. 바닥 장애물은 6초 뒤부터 나오고, 피할 길이 늘 하나는 있다 */
   function addRow(){
-    const v=speed(),at=dist+v*2.900;rowN++;
+    const v=speed(),at=dist+v*2.900;
+    if(!got&&t+2.900>T1-.6){nextRow=dist+v*.2;return;} // 닭을 잡는 순간은 길을 비워 둔다
+    rowN++;
     if(t+2.900>TOTAL-.6)return;
     const ln=shuffle([-1,0,1]),block=l=>items.push({k:Math.random()<.5?"cone":"peel",l,S:at,low:true}),wall=t>6&&!lastWall&&Math.random()<.24;lastWall=wall;
     if(wall){block(ln[0]);block(ln[2]);} // 두 길을 막는 줄
@@ -1204,24 +1222,26 @@ SCREENS.chase=(arg={})=>{ // arg.hall 이 있으면 추격 없이 복도만 달�
     const sl=slow>0?lerp(.9,.42,Math.min(1,slow*1.500)):1,v=speed()*sl*(ending?Math.max(.15,1-ending):1);
     if(hall){if(!calm()){dist+=dt*10;phase+=dt*11;}}
     if(run||ending){dist+=v*dt;phase+=dt*(run?11*sl+t*.06:6);}
-    px+=(lane-px)*Math.min(1,dt*17);if(jy>0){jy+=jv*dt;jv-=12.500*dt;if(jy<=0){jy=0;jv=0;}}slow=Math.max(0,slow-dt);safe=Math.max(0,safe-dt);shake=Math.max(0,shake-dt*2.600);thr=Math.max(0,thr-dt);
+    px+=(lane-px)*Math.min(1,dt*17);if(jy>0){jy+=jv*dt;jv-=12.500*dt;if(jy<=0){jy=0;jv=0;}}slow=Math.max(0,slow-dt);safe=Math.max(0,safe-dt);shake=Math.max(0,shake-dt*2.600);thr=Math.max(0,thr-dt);grab=Math.max(0,grab-dt);
     if(run){
       t+=dt;bonus+=(0-bonus)*dt*.12;
-      const want=lerp(7,3,t/TOTAL)-bonus;gap+=(Math.max(1.900,want)-gap)*Math.min(1,dt*2);
+      if(!got&&t>=T1)catchHen();
+      ox+=(Math.sin(t*1.700+2)*.9-ox)*Math.min(1,dt*4);
+      const want=lerp(7,3,got?(t-T1)/(TOTAL-T1):t/T1)-bonus;gap+=(Math.max(1.900,want)-gap)*Math.min(1,dt*2);
       if(dist>=nextRow)addRow();
       const inc=items.filter(i=>i.fly&&!i.done&&i.S-dist>i.D*.9).sort((a,b)=>a.S-b.S)[0];
       const target=inc&&inc.S-dist<inc.D*1.750?inc.l:Math.sin(t*1.100)*.9;tx+=(target-tx)*Math.min(1,dt*7);
       items.forEach(i=>{const d=i.S-dist;
         if(i.fly&&!i.warn&&d<i.D*1.550){i.warn=true;thr=.62;if(Math.random()<.75&&!items.some(o=>o.S===i.S&&o!==i&&o.l===lane))i.l=lane;} // 주로 학생이 있는 길을 노린다
-        if(i.fly&&!i.out&&d<=i.D){i.out=true;thr=.12;Snd.fx("buzz");if(Math.random()<.3)Snd.fx("gobble");}
+        if(i.fly&&!i.out&&d<=i.D){i.out=true;thr=.12;Snd.fx("buzz");if(Math.random()<.3)Snd.fx(got?"gobble":"cluck");}
         if(!i.done&&d<=0){i.done=true;if(Math.abs(px-i.l)<.56&&!(i.low&&jy>.2)){i.hit=true;hit(i);}}});
       items=items.filter(i=>!i.hit&&zOf(i)>near());
       if(!fast&&t>=TOTAL-10){fast=true;Snd.rate(1.160);pop("거의 다 잡았다!",yelText);}
       if(q>0&&Math.random()<dt*9){parts.push({x:px+rnd(-.2,.2),y:.05,z:ZP-.1,vx:rnd(-.4,.4),vy:rnd(.3,.9),vz:-2.500,r:rnd(.05,.1),c:"#F9DDB2",a:.8});}
-      if(q>0&&Math.random()<dt*2.500)parts.push({x:tx,y:.8,z:ZP+gap-.1,vx:rnd(-1,1),vy:rnd(.6,1.600),vz:-3,r:.07,c:"#B4552B",a:1,feather:true});
+      if(q>0&&Math.random()<dt*2.500)parts.push({x:tx,y:.8,z:ZP+gap-.1,vx:rnd(-1,1),vy:rnd(.6,1.600),vz:-3,r:.07,c:got?"#B4552B":"#fff",a:1,feather:true});
       if(t>=TOTAL)finish();
       $(".rail i",s).style.width=clamp(t/TOTAL*100,0,100)+"%";$(".me",s).style.left=clamp(t/TOTAL*86,0,86)+"%";
-      const m=Math.max(1,Math.round(gap*4-6));if(m!==update.m){update.m=m;$(".gap .m",s).textContent="칠면조까지 "+m+"m";}
+      const m=Math.max(1,Math.round(gap*4-6));if(m+(got?1000:0)!==update.m){update.m=m+(got?1000:0);$(".gap .m",s).textContent=(got?"칠면조까지 ":"닭까지 ")+m+"m";}
     }else if(ending){ending+=dt*.8;gap+=(.15-gap)*Math.min(1,dt*3.500);tx+=(px-tx)*Math.min(1,dt*6);}
     parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vy-=(p.feather?1.200:6)*dt;p.a-=dt*1.300;});parts=parts.filter(p=>p.a>0&&p.z>near());
     bugs.forEach(p=>{p.a-=dt;});bugs=bugs.filter(p=>p.a>0);
@@ -1255,10 +1275,13 @@ SCREENS.chase=(arg={})=>{ // arg.hall 이 있으면 추격 없이 복도만 달�
     // 아치 + 물건 + 인물: 먼 것부터
     const list=[];const AL=12;for(let j=Math.floor((dist+FAR)/AL);;j--){const z=j*AL-dist+ZP;if(z<zn)break;if(z<FAR)list.push({z,f:()=>arch(z,j)});}
     items.forEach(i=>{const d=i.S-dist;if(i.fly&&!i.out)return;const z=zOf(i);if(z<FAR)list.push({z,f:()=>thing(i,z,d)});});
-    const tz=ZP+gap;if(!hall)list.push({z:tz,f:()=>{shadow(tx,tz,.48);const up=thr>0,b=Math.abs(Math.sin(phase*1.100))*.1;spr((up?"t":"b")+(Math.sin(phase*1.100)>0?1:0),tx,b,tz,1.850);
+    const tz=ZP+gap;if(!hall)list.push({z:tz,f:()=>{shadow(tx,tz,.48);const up=thr>0,b=Math.abs(Math.sin(phase*1.100))*.1;spr((got?up?"t":"b":up?"d":"c")+(Math.sin(phase*1.100)>0?1:0),tx,b,tz,got?1.850:1.600);
       if(up){const i=items.find(o=>o.fly&&o.warn&&!o.out);if(i)spr(wingF(),tx+.45+Math.sin(phase*2)*.12,1.500,tz-.01,.5);}}});
+    if(!hall&&!got){const z=tz+AWAY;list.push({z,f:()=>{shadow(ox,z,.48);spr("b"+(Math.sin(phase*1.200)>0?1:0),ox,Math.abs(Math.sin(phase*1.200))*.1,z,1.850);}});} // 칠면조는 닭보다 앞에서 달아난다
+    if(grab>0){const u=grab/.5,z=ZP+.1+gz*u*u;list.push({z,f:()=>spr("c1",lerp(px+.36,gx,u),.2+Math.sin(u*3.140)*.5,z,lerp(.62,1.600,u),(1-u)*6.283+.0001)});}
     list.push({z:ZP,f:()=>{shadow(px,ZP,.42-jy*.16);const f=["p0","p1","p2","p1"][Math.floor(phase/Math.PI*2)&3],b=jy>0?jy:Math.abs(Math.sin(phase))*.09,tl=(lane-px)*.22+(slow>.3&&!calm()?Math.sin(slow*22)*.12:0);
       if(safe>0&&!shield&&slow<.6&&Math.sin(safe*38)>.3)c.globalAlpha=.45;spr(f,px,b-.07,ZP,1.380,tl||.0001,c.globalAlpha);c.globalAlpha=1;
+      if(got&&grab<=0)spr(Math.sin(phase*2)>0?"c0":"c1",px+.36,.2+b,ZP-.01,.62,.15); // 잡은 닭은 옆구리에 끼고 달린다
       if(shield)spr("shield",px+.02,.3+b,ZP-.02,.62,Math.sin(phase)*.05+.0001,.96);}});
     list.sort((a,b)=>b.z-a.z).forEach(o=>o.f());
     parts.forEach(p=>{const[a,b,g]=P(p.x,Math.max(0,p.y),p.z);c.globalAlpha=clamp(p.a,0,1);c.fillStyle=p.c;c.beginPath();if(p.feather)c.ellipse(a,b,p.r*2.200*LW*g,p.r*.8*LW*g,p.a*5,0,7);else c.arc(a,b,p.r*LW*g,0,7);c.fill();});c.globalAlpha=1;
@@ -1280,15 +1303,18 @@ SCREENS.chase=(arg={})=>{ // arg.hall 이 있으면 추격 없이 복도만 달�
     if(i.low){if(d>0&&d<9.500){const[a,b,p]=P(i.l,0,ZP+.02),u=d/9.500;c.strokeStyle="#E5352B";c.lineWidth=5;c.globalAlpha=.85;c.beginPath();c.ellipse(a,b,LW*.4*(.9+u*.4),LW*.12*(.9+u*.4),0,0,7);c.stroke();c.globalAlpha=1;}shadow(i.l,z,.34);spr(i.k,i.l,0,z,i.k==="cone"?.66:.42,0,al);return;}
     const b=.26+Math.sin(dist*.5)*.08,[a,y,p]=P(i.l,b+.32,z);if(q>0){const r=LW*.5*p,g=c.createRadialGradient(a,y,1,a,y,r);g.addColorStop(0,"rgba(255,250,190,.95)");g.addColorStop(1,"rgba(255,240,120,0)");c.fillStyle=g;c.fillRect(a-r,y-r,r*2,r*2);}
     shadow(i.l,z,.22);spr("shield",i.l,b,z,.62,0,al);}
+  function catchHen(){got=true;grab=.5;gx=tx;gz=gap;tx=ox;gap+=AWAY;bonus=0;items=[];nextRow=dist;safe=Math.max(safe,.6);$(".ck",s).classList.add("got");
+    Snd.fx("shield");Snd.fx("cluck");for(let k=0;k<10;k++)parts.push({x:px+rnd(-.4,.4),y:rnd(.5,1.200),z:ZP+.2,vx:rnd(-1.600,1.600),vy:rnd(.8,2.400),vz:rnd(-.5,1),r:.08,c:"#fff",a:1.200,feather:true});
+    pop("닭 잡았다!",yelText);after(1250,()=>{if(run)pop("다음은 칠면조!",whiteText);});}
   function finish(){run=false;ending=.01;items=[];$(".gap",s).style.display="none";Snd.rate(1);Snd.bgm(null,.25);Snd.fx("gobble");
-    after(900,()=>{Snd.fx("boom");if(!calm()){s.classList.add("quake");}pop("잡았다!",yelText,true);after(350,()=>Snd.fx("win"));});
+    after(900,()=>{Snd.fx("boom");if(!calm()){s.classList.add("quake");}pop("둘 다 잡았다!",yelText,true);after(350,()=>Snd.fx("win"));});
     after(2300,()=>{const b=btn("red","체포하러 가기",arg.done);b.classList.add("go2");b.addEventListener("pointerdown",e=>e.stopPropagation());s.append(b);});}
   SCREENS.onresize=()=>{if(s.isConnected)size();else SCREENS.onresize=null;};
-  SCREENS.chaseState=()=>({t,q,gap,lane,run,shield,items,jy,dist,zp:ZP,set(o){if("t"in o)t=o.t;}});
+  SCREENS.chaseState=()=>({t,q,gap,lane,run,shield,items,jy,got,dist,zp:ZP,set(o){if("t"in o)t=o.t;}});
   if(hall)after(8000,()=>{if(!SP)arg.done();}); // 그림 준비가 안 되어도 멈추지 않게
   loadSprites().then(sp=>{if(!s.isConnected)return;SP=sp;size();Loop.update=update;
     if(hall){Snd.fx("news");s.append(el("news",`<span>${esc(NEWS[hall])}</span>`),el("hallskip","탭하면 건너뛰기"));let gone=false;const out=()=>{if(!gone){gone=true;arg.done();}};after(250,()=>s.addEventListener("click",out));after(3300,out);return;}
-    const v=el("veil"),p=el("panel",`<h2>칠면조 추격전</h2><p><b>왼쪽·오른쪽을 탭</b>하거나<br><b>화면을 밀어서</b> 길을 옮기세요.<br><b class="hot">위로 밀면 점프!</b></p><div class="how three"><div class="no"><span class="pics">${svg("0 0 140 110",flyArt(1))}</span>X 파리<br>피하기</div><div class="no"><span class="pics">${svg("0 0 120 120",THINGS.cone[1])}${svg("0 0 140 90",THINGS.peel[1])}</span>X 장애물<br>피하기</div><div class="yes"><span class="pics">${svg("0 0 120 100",THINGS.shield[1])}</span>O 식판<br>먹기</div></div><p>바닥 장애물은 <b>뛰어넘을 수</b> 있어요.<br>식판은 <b>한 번</b> 막아 줘요.</p>`);
+    const v=el("veil"),p=el("panel",`<h2>두 마리를 잡아라!</h2><p class="duo"><span>${svg("30 0 160 260",inner(hen(1)))}<b>1. 닭</b></span><span>${svg("0 0 220 260",inner(bird(1)))}<b>2. 칠면조</b></span></p><p><b>좌우 탭</b>이나 <b>밀기</b>로 길을 옮기고,<br><b class="hot">위로 밀면 점프!</b></p><div class="how three"><div class="no"><span class="pics">${svg("0 0 140 110",flyArt(1))}</span>X 파리<br>피하기</div><div class="no"><span class="pics">${svg("0 0 120 120",THINGS.cone[1])}${svg("0 0 140 90",THINGS.peel[1])}</span>X 장애물<br>피하기</div><div class="yes"><span class="pics">${svg("0 0 120 100",THINGS.shield[1])}</span>O 식판<br>먹기</div></div><p>바닥 장애물은 <b>뛰어넘을 수</b> 있어요.<br>식판은 <b>한 번</b> 막아 줘요.</p>`);
     p.append(btn("red","추격 시작",()=>{v.remove();run=true;nextRow=0;Snd.bgm("chase",.15);Snd.fx("gobble");}));v.append(p);v.style.zIndex=20;s.append(v);});
 };
 addEventListener("keydown",e=>{if(SCREENS.chaseKey)SCREENS.chaseKey(e);});
@@ -1465,7 +1491,7 @@ const arrest=(next,R,id)=>{showBar("각리스퀘어");Snd.duck(false);Snd.bgm("s
     miss++;Snd.fx("bad");p.classList.remove("wob");void p.offsetWidth;p.classList.add("wob");if(miss>=2){err.innerHTML=`따라 쓰세요: <b class="spell">TURKEY</b>`;inp.value="";inp.placeholder="TURKEY";}else err.textContent="철자를 다시 확인하세요.";};
   const b=btn("red","체포!",ok);p.append(b);inp.addEventListener("keydown",e=>{if(e.key==="Enter")ok();});s.append(p);stage.append(s);};
 const ending=(next,R,id)=>{showBar("각리스퀘어");Snd.bgm("quiz");stage.append(el("screen",sceneArt(id,true)));Snd.fx("gobble");
-  talk([["turkey","난 훔친 게 아니야! 치킨은 <b class='hot'>구출한 거야!</b>\n내 사촌이라고!"],["principal","그럼 떡볶이는?"],["turkey","…그건 맛있어서."],["turkey","식단표를 봤어. 닭 요리만 열한 번이야.\n닭, 닭, 또 닭… <b class='hot'>다음은 나잖아!</b>"],["principal","칠면조는 메뉴에 없는데."],["turkey","…아."],["principal","그런데 왜 배추김치랑 흰우유는 안 가져갔지?"],["turkey","그건… 나도 좀…"],[null,"칠면조는 사과하고 급식 도우미가 되었다.\n사건 해결!"]],
+  talk([["turkey","난 훔친 게 아니야! 치킨은 <b class='hot'>구출한 거야!</b>\n내 사촌이라고!"],["chicken","꼬꼬댁! 진짜예요! 저 튀겨질 뻔했어요!"],["principal","그럼 떡볶이는?"],["turkey","…그건 맛있어서."],["turkey","식단표를 봤어. 닭 요리만 열한 번이야.\n닭, 닭, 또 닭… <b class='hot'>다음은 나잖아!</b>"],["principal","칠면조는 메뉴에 없는데."],["turkey","…아."],["principal","그런데 왜 배추김치랑 흰우유는 안 가져갔지?"],["turkey","그건… 나도 좀…"],[null,"칠면조는 사과하고, 닭과 함께 급식 도우미가 되었다.\n사건 해결!"]],
     ()=>{const G=S.game;if(!G.done)G.done={at:Date.now(),elapsed:G.elapsed};Store.save();next();});};
 
 /* ───────── 장소별 순서 ───────── */
