@@ -36,22 +36,22 @@ const CONFIG = {
   miniFailPass: 3,       // 미니게임을 이만큼 실패하면 통과시킵니다
 
   questionCount: {       // 장소별 문제 수 (아래 문제 개수보다 크게 써도 있는 만큼만 나옵니다)
-    classroom: 7,        // 교실
-    english: 7,          // 영수실
-    library: 8,          // 도서관
-    gym: 10,             // 강당
-    music: 4,            // 음악실
+    classroom: 12,        // 교실
+    english: 12,          // 영수실
+    library: 13,          // 도서관
+    gym: 16,             // 강당
+    music: 7,            // 음악실
     retry: 3             // 마지막 재수사 (최대)
   },
 
   // 미니게임. speed는 빠르기입니다. 어려우면 1.0으로 낮추고, 더 어렵게 하려면 조금씩 올리세요.
-  strawberry: { speed: 1.6, seconds: 40, tricks: true }, // 급식실 딸기 받기: 한 판 시간(초). 너무 어려우면 tricks를 false로 (딸기 폭풍과 장난 끄기)
+  strawberry: { speed: 1.6, seconds: 75, tricks: true }, // 급식실 딸기 받기: 한 판 시간(초). 너무 어려우면 tricks를 false로 (딸기 폭풍과 장난 끄기)
   lock:       { speed: 1.8, success: 5, failPass: 9, pass: 80 }, // 진로실 자물쇠: 성공 횟수, 통과시킬 실패 횟수, 성공으로 칠 정확도(%)
   sneak:      { speed: 1.25 },                           // 도서관 살금살금
   gymSeconds: 10,                                        // 강당 카드 한 장의 시간(초)
   melody:     { speed: 1.6, lengths: [5, 6, 8] },        // 음악실 멜로디: 단계별 음 개수
   beaker:     { speed: 1.9, success: 3, failPass: 6 },   // 과학실 수상한 용액: 만들 용액 개수(초록, 분홍, 보라), 통과시킬 실패 횟수
-  chase:      { speed: 1.15, seconds: 40 }               // 각리스퀘어 추격전: 달리는 시간(초)
+  chase:      { speed: 1.15, seconds: 45 }               // 각리스퀘어 추격전: 달리는 시간(초)
 };
 
 /* 문제
@@ -73,7 +73,17 @@ const QUESTIONS = {
     { q: "___ your brother like strawberries?", options: ["Do", "Does", "Is"], answer: "Does",
       hint: "your brother는 한 명이고, like는 일반동사예요.", explain: "일반동사 의문문에서 주어가 3인칭 단수이면 Does를 써요." },
     { q: "They ___ in the library last night.", options: ["are", "was", "were"], answer: "were",
-      hint: "last night은 '어젯밤'이에요. 주어는 They!", explain: "과거의 일이고 주어가 They이면 were를 써요." }
+      hint: "last night은 '어젯밤'이에요. 주어는 They!", explain: "과거의 일이고 주어가 They이면 were를 써요." },
+    { q: "Look! The students ___ running now.", options: ["is", "are", "do"], answer: "are",
+      hint: "The students는 여러 명이고, running이 있어요.", explain: "현재진행형은 be동사 + 동사-ing이고, 주어가 여럿이면 are를 써요." },
+    { q: "I ___ to school by bus yesterday.", options: ["go", "goes", "went"], answer: "went",
+      hint: "yesterday는 '어제'예요.", explain: "go의 과거형은 went예요." },
+    { q: "She can ___ the piano very well.", options: ["play", "plays", "playing"], answer: "play",
+      hint: "can 다음에 오는 동사의 모양을 생각해요.", explain: "can + 동사원형이에요. 주어가 She여도 -s를 붙이지 않아요." },
+    { q: "___ they at school yesterday?", options: ["Are", "Did", "Were"], answer: "Were",
+      hint: "yesterday가 있고, 문장에 일반동사가 없어요.", explain: "be동사 과거 의문문에서 주어가 they이면 Were로 시작해요." },
+    { q: "It ___ rain tomorrow.", options: ["was", "will", "is"], answer: "will",
+      hint: "tomorrow는 '내일'이에요.", explain: "미래의 일은 will + 동사원형으로 말해요." }
   ],
   // 영수실: 알맞은 대답 고르기
   english: [
@@ -90,14 +100,24 @@ const QUESTIONS = {
     { q: "What's your favorite subject?", options: ["It's science.", "Pretty good.", "Once a week."], answer: "It's science.",
       hint: "가장 좋아하는 과목이 무엇인지 물었어요.", explain: "It's + 좋아하는 과목으로 답해요." },
     { q: "Why don't you eat vegetables every day?", options: ["OK, I'll try.", "It's vegetables.", "Nice to meet you, too."], answer: "OK, I'll try.",
-      hint: "'~하는 게 어때?'라고 제안했어요.", explain: "제안을 받아들일 때 OK, I'll try.라고 답할 수 있어요." }
+      hint: "'~하는 게 어때?'라고 제안했어요.", explain: "제안을 받아들일 때 OK, I'll try.라고 답할 수 있어요." },
+    { q: "What are you doing now?", options: ["I'm reading a book.", "I read a book yesterday.", "It's my book."], answer: "I'm reading a book.",
+      hint: "지금 무엇을 하고 있는지 물었어요.", explain: "지금 하고 있는 일은 I'm + 동사-ing로 답해요." },
+    { q: "What are you going to do this weekend?", options: ["I'm going to visit my grandma.", "Once a month.", "It was fun."], answer: "I'm going to visit my grandma.",
+      hint: "이번 주말의 계획을 물었어요.", explain: "계획은 I'm going to + 동사원형으로 답해요." },
+    { q: "You look tired. What's wrong?", options: ["I didn't sleep well.", "It's P.E.", "Nice to meet you."], answer: "I didn't sleep well.",
+      hint: "왜 피곤해 보이는지 물었어요.", explain: "What's wrong?에는 무슨 일이 있는지 이유를 말해요." },
+    { q: "I got a good grade on my English test!", options: ["That's great!", "I'm sorry to hear that.", "Cheer up!"], answer: "That's great!",
+      hint: "친구에게 좋은 일이 생겼어요.", explain: "좋은 소식에는 That's great!처럼 함께 기뻐해요." },
+    { q: "Can you play the guitar?", options: ["Yes, I can.", "Yes, I am.", "Yes, I do."], answer: "Yes, I can.",
+      hint: "Can으로 물었어요.", explain: "Can you ~?에는 Yes, I can. / No, I can't.로 답해요." }
   ],
   // 급식실: 딸기 받기. good 받을 단어 / bad 피할 단어와 [올바른 철자]
   strawberry: [
-    { title: "-ing형을 받아라!", good: ["making", "running", "swimming", "taking", "lying"],
-      bad: [["makeing", "making"], ["runing", "running"], ["swiming", "swimming"], ["takeing", "taking"], ["lieing", "lying"]] },
-    { title: "과거형을 받아라!", good: ["ate", "bought", "went", "cried", "stopped"],
-      bad: [["eated", "ate"], ["buyed", "bought"], ["goed", "went"], ["cryed", "cried"], ["stoped", "stopped"]] }
+    { title: "-ing형을 받아라!", good: ["making", "running", "swimming", "taking", "lying", "coming", "getting", "writing", "cutting", "studying"],
+      bad: [["makeing", "making"], ["runing", "running"], ["swiming", "swimming"], ["takeing", "taking"], ["lieing", "lying"], ["comeing", "coming"], ["geting", "getting"], ["writeing", "writing"], ["cuting", "cutting"], ["studing", "studying"]] },
+    { title: "과거형을 받아라!", good: ["ate", "bought", "went", "cried", "stopped", "came", "ran", "studied", "made", "took"],
+      bad: [["eated", "ate"], ["buyed", "bought"], ["goed", "went"], ["cryed", "cried"], ["stoped", "stopped"], ["comed", "came"], ["runned", "ran"], ["studyed", "studied"], ["maked", "made"], ["taked", "took"]] }
   ],
   // 도서관: 단어 배열. pieces는 정답 순서대로
   library: [
@@ -116,7 +136,17 @@ const QUESTIONS = {
     { pieces: ["We", "are", "not", "going to", "eat pizza", "tonight."], korean: "우리는 오늘 밤에 피자를 먹지 않을 예정이다.",
       hint: "not은 be동사 바로 뒤에 와요.", explain: "be going to 부정문: be동사 + not + going to + 동사원형" },
     { pieces: ["My brother", "enjoys", "playing", "basketball", "after school."], korean: "나의 형은 방과 후에 농구하는 것을 즐긴다.",
-      hint: "enjoy 다음에는 동사-ing가 와요.", explain: "enjoy + 동사-ing" }
+      hint: "enjoy 다음에는 동사-ing가 와요.", explain: "enjoy + 동사-ing" },
+    { pieces: ["What", "did", "you", "eat", "for lunch?"], korean: "너는 점심으로 무엇을 먹었니?",
+      hint: "의문사 What으로 시작하고, 그다음에 did가 와요.", explain: "의문사 + did + 주어 + 동사원형 ~?" },
+    { pieces: ["She", "can", "speak", "English", "very well."], korean: "그녀는 영어를 매우 잘 말할 수 있다.",
+      hint: "can 다음에는 동사원형이 와요.", explain: "can + 동사원형" },
+    { pieces: ["Eating", "breakfast", "is", "good for", "your health."], korean: "아침을 먹는 것은 너의 건강에 좋다.",
+      hint: "'아침을 먹는 것은'이 주어예요. 동사-ing로 시작해요.", explain: "동명사 주어(동사-ing)는 하나로 생각해서 is를 써요." },
+    { pieces: ["He", "does", "not", "like", "spicy food."], korean: "그는 매운 음식을 좋아하지 않는다.",
+      hint: "does not 다음에는 동사원형이 와요.", explain: "3인칭 단수 부정문: does not + 동사원형" },
+    { pieces: ["Are", "you", "listening to", "music", "now?"], korean: "너는 지금 음악을 듣고 있니?",
+      hint: "물어보는 문장이니 be동사가 맨 앞에 와요.", explain: "현재진행형 의문문: be동사 + 주어 + 동사-ing ~?" }
   ],
   // 강당: 거짓말 잡기. fix가 있으면 "잡아!", fix가 비어 있으면 "통과!"가 정답. **별표 사이**는 굵게 나옵니다
   gym: [
@@ -125,11 +155,17 @@ const QUESTIONS = {
     { q: "She enjoys to eat ice cream.", fix: "She enjoys **eating** ice cream." },
     { q: "I finished clean the gym.", fix: "I finished **cleaning** the gym." },
     { q: "Eating vegetables are good.", fix: "Eating vegetables **is** good." },
+    { q: "She can plays the guitar.", fix: "She can **play** the guitar." },
+    { q: "He didn't went to school yesterday.", fix: "He didn't **go** to school yesterday." },
+    { q: "I will going to the park.", fix: "I will **go** to the park." },
     { q: "Never touch my ice cream.", fix: "" },
     { q: "Be quiet in the gym.", fix: "" },
     { q: "He is good at running.", fix: "" },
     { q: "Thank you for helping me.", fix: "" },
-    { q: "Eating ice cream is fun.", fix: "" }
+    { q: "Eating ice cream is fun.", fix: "" },
+    { q: "We enjoyed watching the movie.", fix: "" },
+    { q: "My sister didn't eat dinner.", fix: "" },
+    { q: "I am going to call him tonight.", fix: "" }
   ],
   // 음악실: 대화 순서. lines는 정답 순서대로
   music: [
@@ -140,7 +176,13 @@ const QUESTIONS = {
     { lines: ["What's your favorite food?", "It's spaghetti. I love it.", "How often do you eat it?", "Twice a week."],
       hint: "it이 무엇인지 먼저 나와야 해요.", explain: "좋아하는 음식 묻기 → 답하기 → 빈도 묻기 → 답하기" },
     { lines: ["Hi! How's it going?", "Not bad. How about you?", "Pretty good. Why don't we play soccer?", "I'm sorry, but I can't. I'm busy."],
-      hint: "인사로 시작해요.", explain: "안부 묻기 → 답하고 되묻기 → 답하고 제안하기 → 거절하기" }
+      hint: "인사로 시작해요.", explain: "안부 묻기 → 답하고 되묻기 → 답하고 제안하기 → 거절하기" },
+    { lines: ["What are you doing?", "I'm looking for my phone.", "Is it under the desk?", "Oh, it is! Thank you."],
+      hint: "무엇을 하는지 묻는 말로 시작해요.", explain: "하고 있는 일 묻기 → 답하기 → 도와주기 → 고마워하기" },
+    { lines: ["What are you going to do this weekend?", "I'm going to go swimming. Do you want to come?", "Sure! What time?", "Let's meet at ten."],
+      hint: "주말 계획을 묻는 말로 시작해요.", explain: "계획 묻기 → 답하고 같이 가자고 하기 → 시간 묻기 → 시간 정하기" },
+    { lines: ["Do you like music?", "Yes. I play the drums in a band.", "Wow! How often do you practice?", "Three times a week."],
+      hint: "좋아하는지 묻는 말로 시작해요.", explain: "좋아하는지 묻기 → 답하기 → 빈도 묻기 → 답하기" }
   ],
   // 흰우유 찾기: 보너스 문제 (장소마다 하나)
   milk: {
@@ -476,6 +518,8 @@ input:focus{outline:4px solid var(--yel)}
 .glass.boil{animation:wob .16s infinite}.beak .foam circle{animation:foamy .5s infinite alternate}.beak .foam circle:nth-child(even){animation-delay:-.25s}@keyframes foamy{to{transform:translateY(-6px)}}.calm .beak .foam circle{animation:none}
 .smoke{position:absolute;inset:0;z-index:5;pointer-events:none;animation:smoke 1.5s ease-out forwards}.smoke svg{width:100%;height:100%;display:block}@keyframes smoke{0%{opacity:0;transform:scale(.3)}15%{opacity:1;transform:scale(1.050)}55%{opacity:1;transform:scale(1.150)}100%{opacity:0;transform:scale(1.350)}}.calm .smoke{animation:calmfade 1.5s forwards}
 @media (max-height:610px){.glass{width:42%;left:10%}}
+/* 추격전 안내 세 칸, 딸기 10칸 */
+.how.three{grid-template-columns:1fr 1fr 1fr;gap:7px}.how.three svg{width:38px;height:34px}.how.three .pics{gap:0}.berry .words b{font-size:18px;padding:3px 9px}.berry .words{gap:7px}
 
 /* 장면 전환, 가로 안내 */
 #wipe{position:absolute;inset:0;z-index:50;pointer-events:none;background:var(--red);transform:translateX(-110%)}
@@ -1101,6 +1145,8 @@ const flyArt=up=>`<g fill="rgba(214,243,250,.88)" ${CS} stroke-width="5">${up?'<
   <path d="M50 88L38 100M62 94L58 106M90 88L102 100M78 94L82 106" fill="none" ${CS} stroke-width="5"/><ellipse cx="70" cy="70" rx="33" ry="29" fill="#4A586B" ${CS}/><path d="M44 80C56 92 84 92 96 80M50 89C60 97 80 97 90 89" fill="none" stroke="#7FD08A" stroke-width="5" stroke-linecap="round"/>
   <g fill="#E5352B" ${CS} stroke-width="5"><circle cx="54" cy="56" r="17"/><circle cx="86" cy="56" r="17"/></g><g fill="#fff"><circle cx="49" cy="50" r="5"/><circle cx="81" cy="50" r="5"/></g><path d="M38 38L62 47M102 38L78 47" ${CS} stroke-width="7"/><path d="M62 77C66 73 74 73 78 77" fill="none" ${CS} stroke-width="4"/>`;
 const THINGS={
+  cone:["0 0 120 120",`<path d="M12 100H108V112H12Z" fill="#C2461B" ${CS}/><path d="M50 10H70L94 100H26Z" fill="#FF7A2F" ${CS}/><path d="M43 37H77L83 59H37Z" fill="#fff"/><path d="M32 78H88L92 93H28Z" fill="#fff"/><path d="M50 10H70L94 100H26Z" fill="none" ${CS}/>`],
+  peel:["0 0 140 90",`<path d="M66 30C40 34 14 54 8 78C28 74 44 70 56 58C54 70 58 80 70 86C82 80 86 70 84 58C96 70 112 74 132 78C126 54 100 34 74 30Z" fill="#FFD84A" ${CS}/><path d="M64 34C60 44 58 50 56 58M76 34C80 44 82 50 84 58" fill="none" stroke="#C99A16" stroke-width="5" stroke-linecap="round"/><path d="M62 32L66 10H76L78 32Z" fill="#E8B923" ${CS}/><path d="M66 10H76" stroke="#6B4A12" stroke-width="9" stroke-linecap="round"/>`],
   f0:["0 0 140 110",flyArt(0)],f1:["0 0 140 110",flyArt(1)],
   shield:["0 0 120 100",`<rect x="6" y="12" width="108" height="76" rx="20" fill="#DCE3E8" stroke="${NV}" stroke-width="7"/><g fill="#A9B6BF" stroke="#fff" stroke-width="3"><rect x="18" y="24" width="24" height="20" rx="7"/><rect x="48" y="24" width="24" height="20" rx="7"/><rect x="78" y="24" width="24" height="20" rx="7"/><rect x="18" y="51" width="40" height="26" rx="9"/><rect x="64" y="51" width="38" height="26" rx="9"/></g>`]};
 let sprites=null;
@@ -1117,16 +1163,18 @@ SCREENS.chase=(arg={})=>{ // arg.hall 이 있으면 추격 없이 복도만 달�
   const cv=$("canvas",s),c=cv.getContext("2d");let W,H,LW,UH,hor,FH,cx,q=2,SP=null;
   const size=()=>{const r=app.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,[1,1.5,2][q]);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);LW=Math.min(W*.29,H*.19);UH=LW*1.12;hor=H*.36;FH=H*.83-hor;cx=W/2;sky=null;if(SP)draw();};
   const ZP=3,FAR=44,TOTAL=CONFIG.chase.seconds;let sky=null;
-  let run=false,t=0,dist=0,px=0,lane=0,gap=7,bonus=0,slow=0,safe=0,shield=false,items=[],parts=[],bugs=[],nextRow=0,lastLane=0,rowN=0,shake=0,tx=0,thr=0,fast=false,ending=0,ft=0,fn=0,phase=0;
+  let run=false,t=0,dist=0,px=0,lane=0,gap=7,bonus=0,slow=0,safe=0,shield=false,items=[],parts=[],bugs=[],nextRow=0,lastLane=0,rowN=0,shake=0,tx=0,thr=0,fast=false,ending=0,ft=0,fn=0,phase=0,jy=0,jv=0,lastWall=false;
   const speed=()=>(9+3.6*Math.min(1,t/TOTAL))*CONFIG.chase.speed;
   const P=(x,y,z)=>{const p=ZP/z;return[cx+(x-px*.3)*LW*p,hor+FH*p-y*UH*p,p];};
   const quad=(a,b,d,e,f)=>{c.fillStyle=f;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.lineTo(d[0],d[1]);c.lineTo(e[0],e[1]);c.closePath();c.fill();};
   const near=()=>ZP*FH/(H-hor)*.92;
-  /* 피할 것은 파리 하나뿐. 한 번에 한 마리만 날아오고, 방패가 없으면 식판이 자주 나온다 */
+  /* 파리는 한 번에 한 마리만 날아온다. 바닥 장애물은 6초 뒤부터 나오고, 피할 길이 늘 하나는 있다 */
   function addRow(){
     const v=speed(),at=dist+v*2.900;rowN++;
     if(t+2.900>TOTAL-.6)return;
-    const ln=shuffle([-1,0,1]);items.push({k:"fly",l:ln[0],S:at,fly:true,D:v*1.050/CONFIG.chase.speed});
+    const ln=shuffle([-1,0,1]),block=l=>items.push({k:Math.random()<.5?"cone":"peel",l,S:at,low:true}),wall=t>6&&!lastWall&&Math.random()<.24;lastWall=wall;
+    if(wall){block(ln[0]);block(ln[2]);} // 두 길을 막는 줄
+    else{items.push({k:"fly",l:ln[0],S:at,fly:true,D:v*1.050/CONFIG.chase.speed});if(t>6&&Math.random()<lerp(.45,.8,t/TOTAL))block(ln[2]);}
     if(rowN%4===0&&!shield&&!items.some(i=>i.k==="shield"))items.push({k:"shield",l:ln[1],S:at});
     nextRow=dist+v/CONFIG.chase.speed*lerp(1.250,.86,Math.min(1,t/TOTAL));
   }
@@ -1137,24 +1185,26 @@ SCREENS.chase=(arg={})=>{ // arg.hall 이 있으면 추격 없이 복도만 달�
     if(safe>0)return;
     if(shield){shield=false;safe=.8;Snd.fx("clang");burst(i.l,"#DCE3E8",12);bonus=Math.min(1.500,bonus+.5);pop("챙! 막았다",yelText);return;}
     safe=1.300;slow=1;bonus=Math.max(-1.600,bonus-.9);shake=calm()?0:1;
+    if(i.low){Snd.fx("bonk");burst(i.l,i.k==="cone"?"#FF7A2F":"#FFD84A",10);pop(i.k==="cone"?"쿵! 고깔!":"미끌! 바나나!",redText);return;}
     Snd.fx("bonk");Snd.fx("buzz",1);for(let k=0;k<4;k++)bugs.push({x:[.2,.78,.3,.7][k],y:[.36,.42,.62,.66][k],r:rnd(.2,.3),a:1.200,s:rnd(0,9)});pop("으악! 파리!",redText);
   }
   function burst(l,col,n){if(q<1)n=4;for(let k=0;k<n;k++)parts.push({x:l,y:rnd(.4,1),z:ZP+.1,vx:rnd(-1.600,1.600),vy:rnd(1,3.200),vz:rnd(-.5,1.500),r:rnd(.05,.1),c:col,a:1});}
   function move(d){if(!run)return;const n=clamp(lane+d,-1,1);if(n!==lane){lane=n;Snd.fx("tap");}}
-  /* 조작: 밀기와 좌우 탭 */
-  let sx=null,moved=false;
-  s.addEventListener("pointerdown",e=>{sx=e.clientX;moved=false;});
-  s.addEventListener("pointermove",e=>{if(sx===null)return;const d=e.clientX-sx;if(Math.abs(d)>30){move(Math.sign(d));sx=e.clientX;moved=true;}});
+  const jump=()=>{if(run&&jy<=0){jv=4.300;jy=.001;Snd.fx("pop");}};
+  /* 조작: 밀기와 좌우 탭, 위로 밀면 점프 */
+  let sx=null,sy=0,moved=false;
+  s.addEventListener("pointerdown",e=>{sx=e.clientX;sy=e.clientY;moved=false;});
+  s.addEventListener("pointermove",e=>{if(sx===null)return;const d=e.clientX-sx,u=sy-e.clientY;if(u>34&&u>Math.abs(d)){jump();sx=e.clientX;sy=e.clientY;moved=true;}else if(Math.abs(d)>30){move(Math.sign(d));sx=e.clientX;sy=e.clientY;moved=true;}else if(u<-20)sy=e.clientY;});
   const up=e=>{if(sx===null)return;sx=null;if(!moved&&e.type==="pointerup"){const r=app.getBoundingClientRect();move(e.clientX-r.left<r.width/2?-1:1);}};
   s.addEventListener("pointerup",up);s.addEventListener("pointercancel",up);
-  SCREENS.chaseKey=e=>{if(e.key==="ArrowLeft")move(-1);if(e.key==="ArrowRight")move(1);};
+  SCREENS.chaseKey=e=>{if(e.key==="ArrowLeft")move(-1);if(e.key==="ArrowRight")move(1);if(e.key==="ArrowUp")jump();};
 
   function update(dt,raw){
     ft+=raw;fn++;if(fn>=40){if(ft/fn>25&&q>0){q--;size();}ft=fn=0;}
     const sl=slow>0?lerp(.9,.42,Math.min(1,slow*1.500)):1,v=speed()*sl*(ending?Math.max(.15,1-ending):1);
     if(hall){if(!calm()){dist+=dt*10;phase+=dt*11;}}
     if(run||ending){dist+=v*dt;phase+=dt*(run?11*sl+t*.06:6);}
-    px+=(lane-px)*Math.min(1,dt*17);slow=Math.max(0,slow-dt);safe=Math.max(0,safe-dt);shake=Math.max(0,shake-dt*2.600);thr=Math.max(0,thr-dt);
+    px+=(lane-px)*Math.min(1,dt*17);if(jy>0){jy+=jv*dt;jv-=12.500*dt;if(jy<=0){jy=0;jv=0;}}slow=Math.max(0,slow-dt);safe=Math.max(0,safe-dt);shake=Math.max(0,shake-dt*2.600);thr=Math.max(0,thr-dt);
     if(run){
       t+=dt;bonus+=(0-bonus)*dt*.12;
       const want=lerp(7,3,t/TOTAL)-bonus;gap+=(Math.max(1.900,want)-gap)*Math.min(1,dt*2);
@@ -1164,7 +1214,7 @@ SCREENS.chase=(arg={})=>{ // arg.hall 이 있으면 추격 없이 복도만 달�
       items.forEach(i=>{const d=i.S-dist;
         if(i.fly&&!i.warn&&d<i.D*1.550){i.warn=true;thr=.62;if(Math.random()<.75&&!items.some(o=>o.S===i.S&&o!==i&&o.l===lane))i.l=lane;} // 주로 학생이 있는 길을 노린다
         if(i.fly&&!i.out&&d<=i.D){i.out=true;thr=.12;Snd.fx("buzz");if(Math.random()<.3)Snd.fx("gobble");}
-        if(!i.done&&d<=0){i.done=true;if(Math.abs(px-i.l)<.56){i.hit=true;hit(i);}}});
+        if(!i.done&&d<=0){i.done=true;if(Math.abs(px-i.l)<.56&&!(i.low&&jy>.2)){i.hit=true;hit(i);}}});
       items=items.filter(i=>!i.hit&&zOf(i)>near());
       if(!fast&&t>=TOTAL-10){fast=true;Snd.rate(1.160);pop("거의 다 잡았다!",yelText);}
       if(q>0&&Math.random()<dt*9){parts.push({x:px+rnd(-.2,.2),y:.05,z:ZP-.1,vx:rnd(-.4,.4),vy:rnd(.3,.9),vz:-2.500,r:rnd(.05,.1),c:"#F9DDB2",a:.8});}
@@ -1207,7 +1257,7 @@ SCREENS.chase=(arg={})=>{ // arg.hall 이 있으면 추격 없이 복도만 달�
     items.forEach(i=>{const d=i.S-dist;if(i.fly&&!i.out)return;const z=zOf(i);if(z<FAR)list.push({z,f:()=>thing(i,z,d)});});
     const tz=ZP+gap;if(!hall)list.push({z:tz,f:()=>{shadow(tx,tz,.48);const up=thr>0,b=Math.abs(Math.sin(phase*1.100))*.1;spr((up?"t":"b")+(Math.sin(phase*1.100)>0?1:0),tx,b,tz,1.850);
       if(up){const i=items.find(o=>o.fly&&o.warn&&!o.out);if(i)spr(wingF(),tx+.45+Math.sin(phase*2)*.12,1.500,tz-.01,.5);}}});
-    list.push({z:ZP,f:()=>{shadow(px,ZP,.42);const f=["p0","p1","p2","p1"][Math.floor(phase/Math.PI*2)&3],b=Math.abs(Math.sin(phase))*.09,tl=(lane-px)*.22+(slow>.3&&!calm()?Math.sin(slow*22)*.12:0);
+    list.push({z:ZP,f:()=>{shadow(px,ZP,.42-jy*.16);const f=["p0","p1","p2","p1"][Math.floor(phase/Math.PI*2)&3],b=jy>0?jy:Math.abs(Math.sin(phase))*.09,tl=(lane-px)*.22+(slow>.3&&!calm()?Math.sin(slow*22)*.12:0);
       if(safe>0&&!shield&&slow<.6&&Math.sin(safe*38)>.3)c.globalAlpha=.45;spr(f,px,b-.07,ZP,1.380,tl||.0001,c.globalAlpha);c.globalAlpha=1;
       if(shield)spr("shield",px+.02,.3+b,ZP-.02,.62,Math.sin(phase)*.05+.0001,.96);}});
     list.sort((a,b)=>b.z-a.z).forEach(o=>o.f());
@@ -1227,17 +1277,18 @@ SCREENS.chase=(arg={})=>{ // arg.hall 이 있으면 추격 없이 복도만 달�
     if(i.fly){const u=clamp(d/i.D,0,1),y=lerp(.42,1.400,u)+Math.sin(dist*1.900)*.09;
       if(d>0){const[a,b,p]=P(i.l,0,ZP+.02);c.strokeStyle="#E5352B";c.lineWidth=5;c.globalAlpha=.85;c.beginPath();c.ellipse(a,b,LW*.4*(1.300-u*.4),LW*.12*(1.300-u*.4),0,0,7);c.stroke();c.globalAlpha=1;}
       const X=lerp(i.l,tx,u*u)+Math.sin(dist*1.300)*.16*u;shadow(X,z,.22);spr(wingF(),X,y,z,.72);return;}
+    if(i.low){if(d>0&&d<9.500){const[a,b,p]=P(i.l,0,ZP+.02),u=d/9.500;c.strokeStyle="#E5352B";c.lineWidth=5;c.globalAlpha=.85;c.beginPath();c.ellipse(a,b,LW*.4*(.9+u*.4),LW*.12*(.9+u*.4),0,0,7);c.stroke();c.globalAlpha=1;}shadow(i.l,z,.34);spr(i.k,i.l,0,z,i.k==="cone"?.66:.42,0,al);return;}
     const b=.26+Math.sin(dist*.5)*.08,[a,y,p]=P(i.l,b+.32,z);if(q>0){const r=LW*.5*p,g=c.createRadialGradient(a,y,1,a,y,r);g.addColorStop(0,"rgba(255,250,190,.95)");g.addColorStop(1,"rgba(255,240,120,0)");c.fillStyle=g;c.fillRect(a-r,y-r,r*2,r*2);}
     shadow(i.l,z,.22);spr("shield",i.l,b,z,.62,0,al);}
   function finish(){run=false;ending=.01;items=[];$(".gap",s).style.display="none";Snd.rate(1);Snd.bgm(null,.25);Snd.fx("gobble");
     after(900,()=>{Snd.fx("boom");if(!calm()){s.classList.add("quake");}pop("잡았다!",yelText,true);after(350,()=>Snd.fx("win"));});
     after(2300,()=>{const b=btn("red","체포하러 가기",arg.done);b.classList.add("go2");b.addEventListener("pointerdown",e=>e.stopPropagation());s.append(b);});}
   SCREENS.onresize=()=>{if(s.isConnected)size();else SCREENS.onresize=null;};
-  SCREENS.chaseState=()=>({t,q,gap,lane,run,shield,items,set(o){if("t"in o)t=o.t;}});
+  SCREENS.chaseState=()=>({t,q,gap,lane,run,shield,items,jy,dist,zp:ZP,set(o){if("t"in o)t=o.t;}});
   if(hall)after(8000,()=>{if(!SP)arg.done();}); // 그림 준비가 안 되어도 멈추지 않게
   loadSprites().then(sp=>{if(!s.isConnected)return;SP=sp;size();Loop.update=update;
     if(hall){Snd.fx("news");s.append(el("news",`<span>${esc(NEWS[hall])}</span>`),el("hallskip","탭하면 건너뛰기"));let gone=false;const out=()=>{if(!gone){gone=true;arg.done();}};after(250,()=>s.addEventListener("click",out));after(3300,out);return;}
-    const v=el("veil"),p=el("panel",`<h2>칠면조 추격전</h2><p><b>왼쪽·오른쪽을 탭</b>하거나<br><b>화면을 밀어서</b> 길을 옮기세요.</p><div class="how"><div class="no"><span class="pics">${svg("0 0 140 110",flyArt(1))}</span>X 파리 피하기</div><div class="yes"><span class="pics">${svg("0 0 120 100",THINGS.shield[1])}</span>O 식판 먹기</div></div><p>식판을 먹으면 <b>파리를 한 번</b> 막아요.</p>`);
+    const v=el("veil"),p=el("panel",`<h2>칠면조 추격전</h2><p><b>왼쪽·오른쪽을 탭</b>하거나<br><b>화면을 밀어서</b> 길을 옮기세요.<br><b class="hot">위로 밀면 점프!</b></p><div class="how three"><div class="no"><span class="pics">${svg("0 0 140 110",flyArt(1))}</span>X 파리<br>피하기</div><div class="no"><span class="pics">${svg("0 0 120 120",THINGS.cone[1])}${svg("0 0 140 90",THINGS.peel[1])}</span>X 장애물<br>피하기</div><div class="yes"><span class="pics">${svg("0 0 120 100",THINGS.shield[1])}</span>O 식판<br>먹기</div></div><p>바닥 장애물은 <b>뛰어넘을 수</b> 있어요.<br>식판은 <b>한 번</b> 막아 줘요.</p>`);
     p.append(btn("red","추격 시작",()=>{v.remove();run=true;nextRow=0;Snd.bgm("chase",.15);Snd.fx("gobble");}));v.append(p);v.style.zIndex=20;s.append(v);});
 };
 addEventListener("keydown",e=>{if(SCREENS.chaseKey)SCREENS.chaseKey(e);});
@@ -1255,7 +1306,7 @@ const strawberry=(next,R,id)=>{
   const W=()=>field.clientWidth,H=()=>field.clientHeight;
   const move=e=>{if(!on)return;const r=field.getBoundingClientRect();tx=clamp((e.clientX-r.left)/r.width,.15,.85);};s.addEventListener("pointerdown",move);s.addEventListener("pointermove",move);
   const spawn=()=>{const left=goods.filter(g=>!caught.includes(g)&&!live.some(l=>l.w===g));let w,fix=null;
-    if(left.length&&(wrongRun>=(TR?3:2)||Math.random()<(TR?.36:.55))){w=left[0];goods=goods.filter(g=>g!==w).concat(w);wrongRun=0;}
+    if(left.length&&(wrongRun>=(TR?3:2)||Math.random()<(TR?.42:.55))){w=left[0];goods=goods.filter(g=>g!==w).concat(w);wrongRun=0;}
     else{let b=bads[bi++%bads.length];if(live.some(l=>l.w===b[0]))b=bads[bi++%bads.length];[w,fix]=b;wrongRun++;}
     let cols=[0,1,2].filter(c=>c!==lastCol&&!live.some(l=>l.c===c&&l.y<.45));if(!cols.length)return;const c=lastCol=cols[Math.random()*cols.length|0],k=TR&&t>3?Math.random():1,trick=k<.3?"zig":k<.52?"hide":k<.7?"dash":"";
     const n=el("fall",`${food("berry")}<b>${trick==="hide"?"???":w}</b>`);field.append(n);live.push({w,fix,n,c,y:-.22,cx:[.18,.5,.82][c],trick,at:rnd(.22,.4),f:1});};
@@ -1265,7 +1316,7 @@ const strawberry=(next,R,id)=>{
     t+=dt;x+=(tx-x)*Math.min(1,dt*16);tray.style.transform=`translateX(${x*W()-tray.offsetWidth/2}px)`;$(".tbar i",s).style.transform=`scaleX(${Math.max(0,1-t/CONFIG.strawberry.seconds)})`;
     // 장난: 딸기 폭풍(두 번), 옆길로 새기(zig), 글자 숨기기(hide), 멈췄다 뚝 떨어지기(dash). 갈수록 빨라진다
     const p=t/C.seconds,ramp=TR?1+.35*p:1;
-    most=Math.max(most,caught.length);if(TR&&t>stormEnd&&((wave===0&&(most>=2||p>.25))||(wave===1&&(most>=4||p>.6)))){wave++;stormEnd=t+6;popText(s,wave===1?"딸기 폭풍!":"또 온다!!",redText);Snd.fx("boom");if(!calm()){field.classList.remove("storm");void field.offsetWidth;field.classList.add("storm");}}
+    most=Math.max(most,caught.length);if(TR&&t>stormEnd&&((wave===0&&(most>=3||p>.25))||(wave===1&&(most>=7||p>.6)))){wave++;stormEnd=t+6;popText(s,wave===1?"딸기 폭풍!":"또 온다!!",redText);Snd.fx("boom");if(!calm()){field.classList.remove("storm");void field.offsetWidth;field.classList.add("storm");}}
     const storm=t<stormEnd;if(t>spawnAt&&live.length<(TR?(storm?5:4):3)){spawn();spawnAt=t+1.500/C.speed/ramp*(storm?.6:1);}
     const v=dt/5.600*C.speed*ramp*(storm?1.150:1);
     live=live.filter(l=>{
