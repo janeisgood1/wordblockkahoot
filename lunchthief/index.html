@@ -48,7 +48,7 @@ const CONFIG = {
   // 미니게임. speed는 빠르기입니다. 어려우면 1.0으로 낮추고, 더 어렵게 하려면 조금씩 올리세요.
   strawberry: { speed: 1.6, seconds: 75, tricks: true }, // 급식실 딸기 받기: 한 판 시간(초). 너무 어려우면 tricks를 false로 (딸기 폭풍과 장난 끄기)
   lock:       { speed: 1.8, success: 5, failPass: 9, pass: 80 }, // 진로실 자물쇠: 성공 횟수, 통과시킬 실패 횟수, 성공으로 칠 정확도(%)
-  sneak:      { speed: 1.25 },                           // 도서관 살금살금
+  sneak:      { speed: 1.25, warn: .35, fake: .4, walk: 13 }, // 도서관 살금살금: ! 뒤 여유(초), 속임수 확률, 걷는 시간(초)
   gymSeconds: 10,                                        // 강당 카드 한 장의 시간(초)
   melody:     { speed: 1.6, lengths: [6, 8, 10] },       // 음악실 멜로디: 단계별 음 개수 (건반 6개)
   arcade:     { ramp: 60, lives: 3 },                   // 오락실 추격전: 최고 속도까지 걸리는 초, 하트 수
@@ -1406,16 +1406,17 @@ const lockNote=(next,R,id)=>{showBar("진로실");Snd.bgm("sneak");stage.append(
 /* ───────── 도서관: 살금살금 ───────── */
 const sneak=(next,R,id)=>{
   const s=game(id,"sneakg",`<div class="rule">살금살금 책장까지!</div><div class="lib"><div class="a">${backOf("library")}</div><div class="b">${chara("library")}</div><em>!</em><span class="zz">Zzz…</span></div><div class="walker">${runner(0)}</div><div class="prog"><i></i></div><button class="btn red hold">꾹 누르면 살금살금</button>`,"steps");
-  const lib=$(".lib",s),w=$(".walker",s),hold=$(".hold",s),sp=CONFIG.sneak.speed;pf(hold);const fr=[runner(-1),runner(0),runner(1),runner(0)];
-  let on=false,down=false,pos=0,caught=0,mode="away",left=2,st=0,f=-1,grace=0,stun=0;
-  const set=(m,t)=>{mode=m;left=t;lib.className="lib "+m;Snd.hush(m==="look");if(m==="warn")Snd.fx("warn");if(m==="look")grace=.28;};
+  const lib=$(".lib",s),w=$(".walker",s),hold=$(".hold",s),sp=CONFIG.sneak.speed,C=CONFIG.sneak;pf(hold);const fr=[runner(-1),runner(0),runner(1),runner(0)];
+  let on=false,down=false,pos=0,caught=0,mode="away",left=2,st=0,f=-1,grace=0,stun=0,fake=false;
+  const set=(m,t)=>{mode=m;left=t;lib.className="lib "+m;Snd.hush(m==="look");if(m==="warn")Snd.fx("warn");if(m==="look")grace=.12;};
   const place=()=>{const k=lerp(1,.42,pos),W=app.clientWidth,H=app.clientHeight;w.style.transform=`translate(${W*lerp(.30,.47,pos)-60}px,${lerp(H*.80,H*.43,pos)-150}px) scale(${k})`;$(".prog i",s).style.width=pos*100+"%";};place();
   const dn=e=>{e.preventDefault();down=true;hold.classList.add("down");try{hold.setPointerCapture(e.pointerId);}catch(x){}},up=()=>{down=false;hold.classList.remove("down");};
   hold.addEventListener("pointerdown",dn);["pointerup","pointercancel","lostpointercapture"].forEach(t=>hold.addEventListener(t,up));
-  infoPanel(s,`<h2>살금살금</h2><p>버튼을 <b>누르고 있으면</b> 앞으로 갑니다.<br><b class="hot">!</b> 표시가 나오면 곧 돌아봅니다.<br><b>손을 떼세요!</b></p>`,"시작",()=>{on=true;set("away",1.800);Loop.update=dt=>{
+  infoPanel(s,`<h2>살금살금</h2><p>버튼을 <b>누르고 있으면</b> 앞으로 갑니다.<br><b class="hot">!</b> 표시가 나오면 <b>바로</b> 돌아봅니다.<br><b>손을 떼세요!</b> 속임수도 있어요.</p>`,"시작",()=>{on=true;set("away",1.800);Loop.update=dt=>{
     if(!on)return;left-=dt;stun=Math.max(0,stun-dt);grace=Math.max(0,grace-dt);
-    if(left<=0&&mode!=="sleep"){if(mode==="away")set("warn",.75/Math.max(.6,sp));else if(mode==="warn")set("look",rnd(1.100,1.700));else set("away",rnd(1.500,2.800));}
-    if(down&&stun<=0){pos+=dt/8.5*(mode==="sleep"?1.800:1);st+=dt*5;const n=Math.floor(st)%4;if(n!==f){f=n;w.innerHTML=fr[n];if(n%2===0)Snd.fx("step");}
+    if(left<=0&&mode!=="sleep"){if(mode==="away"){fake=Math.random()<C.fake;set("warn",fake?rnd(.45,.9):C.warn);} // 속임수: ! 만 띄우고 안 돌아본다
+      else if(mode==="warn"){if(fake)set("away",rnd(.5,1.300));else set("look",rnd(1.100,1.700));}else set("away",rnd(1.500,2.800));}
+    if(down&&stun<=0){pos+=dt/C.walk*(mode==="sleep"?1.800:1);st+=dt*5;const n=Math.floor(st)%4;if(n!==f){f=n;w.innerHTML=fr[n];if(n%2===0)Snd.fx("step");}
       if(mode==="look"&&grace<=0){caught++;stun=.9;pos=Math.max(0,pos-.18);Snd.fx("bad");if(!calm()){w.classList.remove("wob");}
         if(caught>=CONFIG.miniFailPass){set("sleep",999);popText(s,"선생님이 졸기 시작!",whiteText);}else{popText(s,"들켰다!",redText);set("look",.9);grace=1;}}}
     place();if(pos>=1){on=false;gameOver(s,next,"책장 도착!");}};});
