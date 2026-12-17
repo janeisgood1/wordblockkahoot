@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>소리 시험</title>
+<style>body{margin:0;background:#FFF9EA;color:#1B2A3A;font-family:sans-serif;padding:20px;max-width:420px;margin:auto;line-height:1.5}h1{font-size:26px;margin:0 0 6px}p{font-size:18px;margin:8px 0}button,a.b{display:block;box-sizing:border-box;width:100%;min-height:64px;margin:14px 0 0;font-size:21px;font-weight:bold;border:4px solid #1B2A3A;border-radius:16px;background:#fff;color:#1B2A3A;text-align:center;text-decoration:none;padding:12px}button.done{background:#FFD23F}a.b{background:#E5352B;color:#fff;margin-top:24px}#o{font-size:14px;color:#555;white-space:pre-wrap;word-break:break-all}</style></head>
+<body><h1>소리 시험</h1><p>1번부터 차례로 누르고, <b>"도미솔" 소리가 난 번호</b>를 알려 주세요.</p>
+<button id="b1">1번</button><button id="b2">2번</button><button id="b3">3번</button>
+<a class="b" href="./?v=3">게임 열기</a><p id="o"></p>
+<script>
+const $=i=>document.getElementById(i),N=[523.25,659.25,783.99];let ac,quiet;const log=[];
+const say=t=>{log.push(t);$("o").textContent=log.join("\n")+"\n"+navigator.userAgent;};
+function wav(fn,sec){const r=16000,n=r*sec|0,v=new DataView(new ArrayBuffer(44+n*2)),w=(p,s)=>[...s].forEach((c,i)=>v.setUint8(p+i,c.charCodeAt(0)));
+ w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,r,true);v.setUint32(28,r*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
+ for(let i=0;i<n;i++)v.setInt16(44+i*2,fn(i/r)*32000,true);return new Audio(URL.createObjectURL(new Blob([v.buffer],{type:"audio/wav"})));}
+function web(tag){ac=ac||new (window.AudioContext||window.webkitAudioContext)();const go=()=>{const t=ac.currentTime+.05;N.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.7,t+i*.4);g.gain.exponentialRampToValueAtTime(.001,t+i*.4+.38);o.connect(g);g.connect(ac.destination);o.start(t+i*.4);o.stop(t+i*.4+.4);});};
+ ac.resume().catch(e=>say(tag+" 오류 "+e.name));go();setTimeout(()=>say(tag+" "+ac.state+" "+ac.currentTime.toFixed(1)),900);}
+$("b1").onclick=e=>{e.target.className="done";web("1번");};
+$("b2").onclick=e=>{e.target.className="done";const A=navigator.audioSession;if(A)try{A.type="playback";}catch(x){}
+ if(!quiet){quiet=wav(()=>0,1);quiet.loop=true;}quiet.play().catch(x=>say("2번 빈소리 "+x.name));web("2번 "+(A?A.type:"없음"));};
+$("b3").onclick=e=>{e.target.className="done";const a=wav(t=>Math.sin(2*Math.PI*N[Math.min(2,t/.4|0)]*t)*.7*Math.exp(-(t%.4)*5),1.2);a.play().then(()=>say("3번 재생됨")).catch(x=>say("3번 오류 "+x.name));};
+</script></body></html>

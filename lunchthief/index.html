@@ -592,8 +592,8 @@ const Snd=(()=>{
     setTimeout(()=>{players=players.filter(q=>q!==p);try{p.g.disconnect();}catch(e){}},s*1000+60);}
   let quiet=null;
   const api={
-    // 아이폰은 무음 모드이면 웹 게임 소리를 막는다. 재생용 소리라고 알려 주고, 옛 아이폰은 빈 소리를 함께 튼다
-    loud(on){const A=navigator.audioSession;if(A){try{A.type=on?"playback":"auto";}catch(e){}return;}
+    // 아이폰은 무음 모드이면 웹 게임 소리를 막는다. 재생용 소리라고 알려 주고, 빈 소리도 함께 튼다
+    loud(on){const A=navigator.audioSession;if(A){try{A.type=on?"playback":"auto";}catch(e){}}
       if(!(/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)))return;
       if(!on){if(quiet)quiet.pause();return;}
       if(!quiet){const n=8000,v=new DataView(new ArrayBuffer(44+n)),w=(p,s)=>[...s].forEach((c,i)=>v.setUint8(p+i,c.charCodeAt(0)));
