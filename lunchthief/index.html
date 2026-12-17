@@ -18,7 +18,7 @@ const CONFIG = {
      2) 점수 칸에 SCORE, 걸린 시간 칸에 TIME, 틀린 문제 칸에 WRONG, 재수사 칸에 RETRY 라고 씁니다. (모두 대문자)
         반, 번호, 이름 칸은 비워 둡니다. 학생이 직접 씁니다.
      3) "링크 복사"를 눌러 아래 따옴표 안에 그대로 붙여 넣습니다.
-     비워 두면 제출 버튼 대신 "선생님께 이 화면을 보여 주세요"가 나옵니다. */
+     비워 두면 제출 버튼 대신 "이 화면을 캡처해서 선생님께 보여 주면 통과!"가 나옵니다. */
   formLink: "",
 
   // 수업 전 점검용. true로 바꾸면 지도에서 모든 장소로 바로 갈 수 있습니다. 수업 때는 꼭 false!
@@ -1444,7 +1444,7 @@ SCREENS.ticket=()=>{
   const foot=()=>{sub.innerHTML="";
     if(CONFIG.formLink.trim()){if(G.opened){sub.append(el("ask","폼에서 <b>제출</b> 버튼까지 눌렀나요?"),link("yel","폼 다시 열기"));}
       else sub.append(el("ask","<b>나교장:</b> 보고서를 내야 진짜 퇴근이다."),link("red submit","수사 결과 제출"));}
-    else sub.append(el("ask show","선생님께 이 화면을 보여 주세요"));
+    else sub.append(el("ask show","이 화면을 <b>캡처</b>해서<br>선생님께 보여 주면 <b>통과!</b>"));
     const r=el("row");r.append(btn("small","틀린 문제 보기",review),btn("small",found.length>=9?"흰우유 다 찾음":"흰우유 찾으러 가기",()=>go("milkmap")));sub.append(r);};foot();
   if(fresh){G.seen=true;Store.save();Snd.bgm(null,.1);Snd.fx("win");after(700,()=>{$(".solved",s).classList.add("in");Snd.fx("stamp");});after(1700,()=>Snd.bgm("relax",1));}
   else{$(".solved",s).classList.add("in");Snd.bgm("relax");}
