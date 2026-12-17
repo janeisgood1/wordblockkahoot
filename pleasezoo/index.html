@@ -41,6 +41,8 @@ const CONFIG = {
   stoneSeconds: 8,       // 징검다리 2판: 돌이 가라앉는 시간(초)
   roarSeconds: 12,       // 어흥 연습: 한 단계의 제한 시간(초)
   hideSeconds: 25,       // 카멜레온 찾기: 한 판의 제한 시간(초)
+  eventMinutes: 10,      // 황금 알바생 찾기(간식 받기): 첫 판부터 이 시간(분)이 지나면 끝납니다
+  goldScore: 150,        // 이 점수를 넘으면 황금 알바생
   arcadeSpeed: 1,        // 오락실 빠르기. 쉽게 하려면 0.8, 더 어렵게 하려면 1.2
 
 
@@ -563,6 +565,12 @@ input{-webkit-user-select:text;user-select:text;width:100%;min-height:58px;font-
 .snackg .field{background:var(--sky);top:0}.sn{position:absolute;left:0;top:0;width:15%}.sn img{width:100%}.bkt{position:absolute;left:0;top:0;width:25%;pointer-events:none}.bkt img{width:100%}.thief{position:absolute;left:0;top:0;width:38%;transform:translate(-999px,0)}.thief img{width:100%}.wind{position:absolute;left:0;right:0;top:calc(var(--top) + 56px);text-align:center;font-size:32px;line-height:1;color:#4B7FB8;opacity:0}.wind.on{opacity:1}
 .panel .sm{font-size:25px;color:var(--sub)}
 .ticket .row .btn{padding:0 4px;font-size:27px;white-space:nowrap}
+/* 황금 알바생 */
+.sn.gd{filter:drop-shadow(0 0 9px #FFD84D)}.dark{position:absolute;inset:0;background:#141C33;opacity:0;transition:opacity .15s;pointer-events:none}.dark.on{opacity:.86}.snackg .bkt{z-index:2}.snackg .pop{pointer-events:none}
+.goldm .field:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(#FFE27A,#FFD04A55);mix-blend-mode:multiply;pointer-events:none}.snackg .bs2 b{display:block;font:800 19px/1.1 var(--sys);color:var(--ink)}.snackg .bs2{font-size:21px;line-height:.9}
+.idc{background:#fff;border-radius:16px;box-shadow:var(--sh);overflow:hidden;text-align:center;padding-bottom:7px;border:4px solid var(--grn)}.idc .ih{background:var(--grn);color:#fff;font-size:33px;line-height:1;padding:1px 0 7px}.idc .ib{display:flex;align-items:center;gap:12px;padding:9px 14px 3px;text-align:left}.idc .ip{flex:none;width:66px;height:66px;border-radius:12px;background:#C5E89F;display:grid;place-items:center}.idc .ip img{width:84%}.idc .it2 b{display:block;font-size:34px;line-height:.95}.idc .it2{min-width:0;flex:1}.idc .it2 b.longn{font-size:23px;line-height:1.25;white-space:nowrap}.idc .it2 span{display:block;font-size:25px;line-height:.95;color:var(--sub)}.idc .is{display:flex;justify-content:center;align-items:baseline;gap:12px}.idc .is b{font:800 40px/1.15 var(--sys);color:var(--red)}.idc .is span{font-size:33px;line-height:1}.idc small{display:block;font:600 13px/1.2 var(--sys);color:var(--sub)}
+.idc.gold{border-color:#E0A21B;background:linear-gradient(135deg,#FFF6CF,#FFDF70 45%,#FFF6CF 60%,#FFD454)}.idc.gold .ih{background:#E0A21B}.idc.gold .ip{background:#FFF8E0}.idc.gold .is b{color:#B8700A}.idc.gold .it2 span,.idc.gold small{color:#7A5A16}
+.snackend .tg .hot{color:#FFD76B}.snackend .idc{animation:popin .4s cubic-bezier(.3,1.5,.6,1)}
 </style>
 </head>
 <body>
@@ -1580,15 +1588,16 @@ ART.soyb=["0 0 60 76",`<path class="p" d="M22 14H38V24Q50 30 50 42V66Q50 72 44 7
 ART.basket=["0 0 120 70",`<path d="M22 26Q60 -22 98 26" stroke="#8C5A3A" stroke-width="6" fill="none"/><path class="p" d="M6 24H114L102 62Q100 68 94 68H26Q20 68 18 62Z" fill="#C98F4E"/><path d="M14 38H106M18 52H102" stroke="#A9744E" stroke-width="4"/><rect x="2" y="18" width="116" height="12" rx="6" fill="#B57745"/>`];
 ART.fake=["-84 -226 168 166",ART.turkey[1]+`<g transform="translate(0 14) scale(.8)">${BOSS.slice(HATAT)}</g>`];
 const HEART=`<svg viewBox="0 0 24 22"><path d="M12 21C2 13 1 8 2 5C4 0 10 0 12 5C14 0 20 0 22 5C23 8 22 13 12 21Z"/></svg>`;
-const RANK=[[100,"제발 동물원의 전설"],[50,"나원장이 무서워하는 사람"],[30,"정직원"],[10,"수습 알바생"],[0,"길 잃은 손님"]],rankOf=n=>RANK.find(r=>n>=r[0])[1];
-const ARC={mole:{name:"나원장을 찾아라",rule:`구멍에서 나오는 <b class="hot">나원장만</b> 탭!<br>놓치거나, 다른 손님을 누르면<br>목숨이 하나 줄어요.`,pic:"bossBust"},snack:{name:"간식 받기",rule:`손가락으로 바구니를 움직여<br><b class="hot">간식</b>을 받으세요.<br>간식을 놓치거나 <b class="hot">간장</b>을<br>받으면 목숨이 하나 줄어요.`,pic:"basket"}};
-const bestOf=k=>(S.best&&S.best[k])||0;
+const RANK=[[100,"제발 동물원의 전설"],[50,"나원장이 무서워하는 사람"],[30,"정직원"],[10,"수습 알바생"],[0,"길 잃은 손님"]],RANKS=()=>[[CONFIG.goldScore*2,"인간이 아님"],[CONFIG.goldScore*1.4,"나원장보다 월급 많은 사람"],[CONFIG.goldScore,"황금 알바생"],...RANK],rankOf=(n,k)=>(k==="snack"?RANKS():RANK).find(r=>n>=r[0])[1];
+const ARC={mole:{name:"나원장을 찾아라",rule:`구멍에서 나오는 <b class="hot">나원장만</b> 탭!<br>놓치거나, 다른 손님을 누르면<br>목숨이 하나 줄어요.`,pic:"bossBust"},snack:{name:"황금 알바생 찾기",rule:`바구니를 움직여 <b class="hot">간식</b>을 받으세요.<br>놓치거나 간장을 받으면 목숨이 줄어요.<br><b class="hot">${CONFIG.goldScore}점</b>이면 황금 알바생!<br>시간은 첫 판부터 ${CONFIG.eventMinutes}분이에요.`,pic:"basket"}};
+// 간식 받기는 새 시즌이라 기록을 따로 센다
+const BKEY={mole:"mole",snack:"gold"},bestOf=k=>(S.best&&S.best[BKEY[k]])||0;
 SCREENS.arcade=()=>{if(S.game)S.game.at="ticket";Store.save();showBar("동물원 오락실");Snd.hush(false);Snd.duck(false);Snd.bgm("relax");
   const s=el("screen arcade",`<div class="in"><h2>동물원 오락실</h2><p>영어 문제 하나를 맞히면 한 판!</p></div>`),n=$(".in",s);
-  Object.keys(ARC).forEach(k=>{const b=bestOf(k),c=btn("arc "+k,`<div class="ai">${pic(ARC[k].pic)}</div><div class="at"><b>${ARC[k].name}</b><span>${b?`최고 ${b}점 · ${rankOf(b)}`:"아직 기록이 없어요"}</span></div>`,()=>go("coin",k));n.append(c);});
+  Object.keys(ARC).forEach(k=>{const b=bestOf(k),c=btn("arc "+k,`<div class="ai">${pic(ARC[k].pic)}</div><div class="at"><b>${ARC[k].name}</b><span>${k==="snack"&&evOver()?`마감! 오늘 ${eventOf().best}점`:b?`최고 ${b}점 · ${rankOf(b,k)}`:k==="snack"?`간식 받기 · ${CONFIG.eventMinutes}분 이벤트`:"아직 기록이 없어요"}</span></div>`,()=>k==="snack"&&evOver()?go("snackend"):go("coin",k));n.append(c);});
   n.append(btn("red","입장권으로",()=>go("ticket")));stage.append(s);};
 let coinBag=[];
-SCREENS.coin=k=>{if(!coinBag.length)coinBag=shuffle(["duck","sloth","owl","camel","lion"].flatMap(id=>QSOF(id).map((_,i)=>[id,i])));
+SCREENS.coin=k=>{if(k==="snack"&&evOver()){go("snackend",null,false);return;}if(!coinBag.length)coinBag=shuffle(["duck","sloth","owl","camel","lion"].flatMap(id=>QSOF(id).map((_,i)=>[id,i])));
   const[id,i]=coinBag.pop(),T=TYPES[QTYPE[id]],q=QSOF(id)[i],U=quizUI(id);$(".closing",U.s).remove();U.write=()=>{};U.head="코인 문제";showBar("동물원 오락실");
   askOnce(U,QTYPE[id],q,T.make(q),"계속하기",ok=>{if(ok){Snd.fx("ding");go("arc",k);}else go("coin",k);});};
 SCREENS.arc=k=>{(k==="mole"?mole:snack)();};
@@ -1600,9 +1609,9 @@ function arcade(k,html){
   A.add=n=>{A.sc+=n;if(A.sc>=A.heal){A.heal+=25;if(A.life<3){A.life++;A.tip.textContent="목숨이 하나 돌아왔다!";Snd.fx("ding");}}paint();};
   A.hurt=t=>{if(!A.on)return;A.life--;A.tip.textContent=t;Snd.fx("bad");paint();s.classList.remove("ouch");void s.offsetWidth;s.classList.add("ouch");if(A.life<=0)A.over();};
   A.flo=(t,x,y,c="")=>{const n=el("flo "+c,t);n.style.cssText=`left:${x}px;top:${y}px`;A.f.append(n);after(700,()=>n.remove());};
-  A.over=()=>{A.on=false;Loop.update=null;const old=bestOf(k),rec=A.sc>old;if(rec){S.best=S.best||{};S.best[k]=A.sc;Store.save();}Snd.fx("stamp");
-    after(900,()=>{Snd.fx(rec?"win":"gulp");const v=infoPanel(s,`<h2>${rec?"최고 기록!":"끝!"}</h2><p class="score">${A.sc}점</p><p>${rankOf(A.sc)}</p><p class="sm">${rec?(old?`지난 기록 ${old}점`:"첫 기록이에요"):`최고 기록 ${old}점`}</p>`,"한 판 더!",()=>PRACTICE?go("practice"):go("coin",k));$(".panel",v).append(btn("","그만하기",()=>go(PRACTICE?"practice":"arcade")));});};
-  A.start=tick=>infoPanel(s,`<h2>${ARC[k].name}</h2><p>${ARC[k].rule}</p>`,"시작",()=>{A.on=true;Loop.update=dt=>{if(A.on)tick(dt*CONFIG.arcadeSpeed);};});
+  A.over=()=>{if(!A.on)return;A.on=false;Loop.update=null;const old=bestOf(k),rec=A.sc>old;if(rec){S.best=S.best||{};S.best[BKEY[k]]=A.sc;Store.save();}if(k==="snack"){const e=eventOf();if(A.sc>=e.best){e.best=A.sc;e.at=Date.now();Store.save();}if(!PRACTICE&&evOver()){after(1600,()=>go("snackend"));return;}}Snd.fx("stamp");
+    after(900,()=>{Snd.fx(rec?"win":"gulp");const v=infoPanel(s,k==="snack"?`<h2>${rec?"최고 기록!":"끝!"}</h2>${badgeCard(A.sc)}<p>${toGold(A.sc)}</p>${PRACTICE?"":`<p class="sm">남은 시간 ${mmss(evLeft())} · 최고 ${Math.max(old,A.sc)}점</p>`}`:`<h2>${rec?"최고 기록!":"끝!"}</h2><p class="score">${A.sc}점</p><p>${rankOf(A.sc)}</p><p class="sm">${rec?(old?`지난 기록 ${old}점`:"첫 기록이에요"):`최고 기록 ${old}점`}</p>`,"한 판 더!",()=>PRACTICE?go("practice"):go("coin",k));$(".panel",v).append(btn("","그만하기",()=>go(PRACTICE?"practice":"arcade")));});};
+  A.start=tick=>infoPanel(s,`<h2>${ARC[k].name}</h2><p>${ARC[k].rule}</p>`,"시작",()=>{if(A.begin)A.begin();A.on=true;Loop.update=dt=>{if(A.on)tick(dt*CONFIG.arcadeSpeed);};});
   paint();return A;}
 
 /* 두더지 잡기: 나원장을 찾아라 */
@@ -1624,31 +1633,50 @@ const mole=()=>{
     wait-=dt;if(wait<=0){const n=A.sc>=30?(Math.random()<.2?3:Math.random()<.5?2:1):1;for(let i=0;i<n;i++)up();wait=Math.max(.45,1.12-A.sc*.014)*(n>1?1.25:1);}});
 };
 
-/* 간식 받기 */
+/* 간식 받기: 황금 알바생을 찾습니다. 첫 판을 시작한 때부터 CONFIG.eventMinutes 분 동안만 열린다 */
+ART.gold=["0 0 60 60",ART.s0[1].replace("#E5524A","#F7C22E").replace("#F59A90","#FFF1B0")+`<path d="M46 4l3 7l7 3l-7 3l-3 7l-3 -7l-7 -3l7 -3Z" fill="#FFF1B0" stroke="#E0A21B" stroke-width="1.500"/>`];
+const ROUNDS=[[0,"간식을 받으세요!"],[10,"간장병이 섞였어요!"],[20,"간식이 흔들흔들…"],[30,"나무늘보가 간식을 노려요!"],[40,"바람이 불어요!"],[60,"나무늘보가 두 마리!"],[80,"부엉이: 불 끌게. 잘 시간이야."],[100,"간장병이 간식인 척해요!"],[150,"끝없이 빨라져요!"]];
+const roundOf=n=>ROUNDS.filter(r=>n>=r[0]).length;
+const today=()=>new Date().toDateString();
+function eventOf(){const G=S.game;if(!G.ev||G.ev.day!==today())G.ev={day:today(),end:0,best:0,at:0};return G.ev;}
+const evLeft=()=>{const e=eventOf();return e.end?Math.max(0,e.end-Date.now()):CONFIG.eventMinutes*60000;};
+const evOver=()=>eventOf().end>0&&evLeft()<=0;
+const mmss=ms=>{const s=Math.ceil(ms/1000);return`${s/60|0}:${String(s%60).padStart(2,"0")}`;};
+const badgeCard=(n,at)=>{const g=n>=CONFIG.goldScore,d=new Date(at||Date.now());return`<div class="idc ${g?"gold":""}"><div class="ih">${g?"황금 알바생증":"알바생증"}</div><div class="ib"><div class="ip">${pic(g?"gold":"basket")}</div><div class="it2"><b${(S.game.name||"").length>6?` class="longn"`:""}>${esc(S.game.name||"알바생")}</b><span>${rankOf(n,"snack")}</span></div></div><div class="is"><b>${n}점</b><span>${roundOf(n)}라운드</span></div><small>${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}. ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}</small></div>`;};
+const toGold=n=>n>=CONFIG.goldScore?"나원장: 찾았다! …월급은 그대로일세.":`황금 알바생까지 <b class="hot">${CONFIG.goldScore-n}점!</b>`;
+SCREENS.snackend=()=>{const e=eventOf();if(S.game)S.game.at="ticket";Store.save();showBar("동물원 오락실");Snd.hush(false);Snd.duck(false);Snd.bgm("relax");
+  const s=el("screen arcade snackend",`<div class="in"><h2>이벤트 끝!</h2><p>오늘의 최고 기록이에요</p>${badgeCard(e.best,e.at)}<p class="tg">${toGold(e.best)}</p></div>`);$(".in",s).append(btn("red","오락실로",()=>go("arcade")));stage.append(s);Snd.fx(e.best>=CONFIG.goldScore?"cheer":"win");};
 const snack=()=>{
-  const A=arcade("snack",`<div class="field">${pic(bgOf("cham"),"fbg")}<div class="its"></div><div class="thief">${pic("sloth")}</div><div class="wind"></div><div class="bkt">${pic("basket")}</div></div>`);
-  const f=A.f,box=$(".its",f),bk=$(".bkt",f),th=$(".thief",f),wd=$(".wind",f);let W,H,bw,iw,bx,tx,L=[],wait=.5,lastX=.5,combo=0,told=0,t=0,tt=5,tX=null,tD=1,wv=0,wt=0;
+  if(!PRACTICE&&evOver()){go("snackend",null,false);return;}
+  const A=arcade("snack",`<div class="field">${pic(bgOf("cham"),"fbg")}<div class="its"></div><div class="thief">${pic("sloth")}</div><div class="thief">${pic("sloth")}</div><div class="dark"></div><div class="wind"></div><div class="bkt">${pic("basket")}</div></div>`);
+  const f=A.f,box=$(".its",f),bk=$(".bkt",f),wd=$(".wind",f),dk=$(".dark",f),rib=$(".rule",A.s),clock=$(".bs2",A.s),TH=[...f.querySelectorAll(".thief")].map((n,i)=>({n,x:null,d:1,t:3+i*3,y:i?.46:.28}));
+  let W,H,bw,iw,bx,tx,L=[],wait=.5,lastX=.5,combo=0,rd=1,t=0,wv=0,wt=0,dt2=3,dark=0,gold=false;
   const size=()=>{W=f.clientWidth;H=f.clientHeight;bw=W*.25;iw=W*.15;};size();bx=tx=W/2;const base=()=>H-bw*.62-10;
   const mv=e=>{tx=clamp(e.clientX-f.getBoundingClientRect().left,bw/2,W-bw/2);};f.addEventListener("pointerdown",mv);f.addEventListener("pointermove",e=>{if(e.buttons||e.pointerType==="touch")mv(e);});
   const put=()=>{bk.style.transform=`translate(${(bx-bw/2).toFixed(1)}px,${base().toFixed(1)}px)`;};put();
-  const drop=()=>{const q=A.sc,bad=q>=10&&Math.random()<.22;let x=clamp(lastX+rnd(-.55,.55),.1,.9);lastX=x;const n=el("sn",pic(bad?"soyb":"s"+(Math.random()*4|0)));box.append(n);
-    L.push({n,bad,x:x*W,y:-iw,z:q>=20&&Math.random()<.6?rnd(.1,.2)*W:0,p:Math.random()*6,v:H*Math.min(.92,.36+q*.0055)});};
+  const some=()=>"s"+(Math.random()*4|0);
+  const drop=()=>{const q=A.sc,g=q>=15&&Math.random()<.035,bad=!g&&q>=10&&Math.random()<.22,mask=bad&&q>=100&&Math.random()<.5;let x=clamp(lastX+rnd(-.55,.55),.1,.9);lastX=x;const n=el("sn"+(g?" gd":""),pic(g?"gold":bad&&!mask?"soyb":some()));box.append(n);if(g)Snd.fx("ding");
+    L.push({n,bad,mask,g,x:x*W,y:-iw,z:q>=20&&Math.random()<.6?rnd(.1,.2)*W:0,p:Math.random()*6,v:H*(Math.min(.92,.36+q*.0055)+Math.max(0,q-150)*.003)*(g?1.3:1)});};
   const gone=o=>{o.n.remove();L=L.filter(a=>a!==o);};
-  const TELL=[[10,"간장병이 섞였어요!"],[20,"간식이 흔들흔들…"],[30,"나무늘보가 간식을 노려요!"],[40,"바람이 불어요!"]];A.tip.textContent="간식을 받으세요!";
-  SCREENS.onresize=()=>{if(A.s.isConnected){size();put();}};
-  A.start(dt=>{t+=dt;const q=A.sc;bx+=(tx-bx)*Math.min(1,dt*18);put();
-    if(told<TELL.length&&q>=TELL[told][0])A.tip.textContent=TELL[told++][1];
+  const round=()=>{const r=roundOf(A.sc);if(r===rd)return;rd=r;rib.textContent=`${rd}라운드`;A.tip.textContent=ROUNDS[rd-1][1];Snd.fx("win");if(gold||A.sc<CONFIG.goldScore)popText(A.s,`ROUND ${rd}!`,"#FF8A5C");};
+  const golden=()=>{if(gold||A.sc<CONFIG.goldScore)return;gold=true;A.s.classList.add("goldm");popText(A.s,"황금 알바생!","#F2A01F");Snd.fx("cheer");A.tip.textContent="나원장: 찾았다! …월급은 그대로일세.";};
+  rib.textContent="1라운드";A.tip.textContent=ROUNDS[0][1];SCREENS.onresize=()=>{if(A.s.isConnected){size();put();}};
+  const time=()=>{clock.innerHTML=PRACTICE?"연습":`남은 시간<b>${mmss(evLeft())}</b>`;};time();
+  A.begin=()=>{const e=eventOf();if(!e.end){e.end=Date.now()+CONFIG.eventMinutes*60000;Store.save();}};
+  A.start(dt=>{if(f.clientHeight!==H||f.clientWidth!==W){const w0=W,h0=H;size();if(W&&H){const kx=w0?W/w0:0,ky=h0?H/h0:0;if(kx&&ky){bx*=kx;tx*=kx;wv*=kx;L.forEach(o=>{o.x*=kx;o.z*=kx;o.y*=ky;o.v*=ky;});}else{bx=tx=W/2;L.forEach(o=>o.n.remove());L=[];}}}if(!H||!W)return;t+=dt;const q=A.sc;bx+=(tx-bx)*Math.min(1,dt*18);put();time();if(!PRACTICE&&evOver()){A.tip.textContent="시간 끝!";A.over();return;}
     if(q>=40){wt-=dt;if(wt<=0){wt=4;wv=(Math.random()<.5?-1:1)*rnd(.1,.2)*W;wd.textContent=wv>0?"바람 →→":"←← 바람";wd.className="wind on";Snd.fx("whoosh",.7);}}
-    if(q>=30){if(tX===null){tt-=dt;if(tt<=0){tt=rnd(5,8);tD=Math.random()<.5?1:-1;tX=tD>0?-W*.4:W*1.05;Snd.fx("whoosh",1.2);}}
-      else{tX+=tD*W*1.2*dt;th.style.transform=`translate(${tX.toFixed(1)}px,${(H*.3).toFixed(1)}px) scaleX(${tD})`;if(tX>W*1.1||tX<-W*.45){tX=null;th.style.transform="translate(-999px,0)";}}}
-    wait-=dt;if(wait<=0){drop();wait=Math.max(.46,1.05-q*.0105);}
+    if(q>=80){dt2-=dt;if(dt2<=0){dark=!dark;dk.classList.toggle("on",dark);dt2=dark?1.1:rnd(4,6);if(dark)Snd.fx("clunk");}}
+    TH.forEach((h,i)=>{if(q<(i?60:30))return;if(h.x===null){h.t-=dt;if(h.t<=0){h.t=rnd(5,8);h.d=Math.random()<.5?1:-1;h.x=h.d>0?-W*.4:W*1.05;Snd.fx("whoosh",1.2);}}
+      else{h.x+=h.d*W*1.2*dt;h.n.style.transform=`translate(${h.x.toFixed(1)}px,${(H*h.y).toFixed(1)}px) scaleX(${h.d})`;if(h.x>W*1.1||h.x<-W*.45){h.x=null;h.n.style.transform="translate(-999px,0)";}}});
+    wait-=dt;if(wait<=0){drop();wait=q>150?Math.max(.3,.46-(q-150)*.001):Math.max(.46,1.05-q*.0105);}
     for(const o of L.slice()){o.y+=o.v*dt;if(q>=40)o.x=clamp(o.x+wv*dt,iw,W-iw);const x=clamp(o.x+(o.z?Math.sin(t*3.2+o.p)*o.z:0),iw*.6,W-iw*.6);o.n.style.transform=`translate(${(x-iw/2).toFixed(1)}px,${o.y.toFixed(1)}px) rotate(${(Math.sin(t*2+o.p)*14).toFixed(0)}deg)`;
-      if(tX!==null&&!o.bad&&Math.abs(o.y-H*.36)<iw&&Math.abs(x-tX-W*.19)<W*.15){gone(o);A.flo("냠!",x,o.y);A.tip.textContent="나무늘보: 잘 먹을게.";continue;}
+      if(o.mask&&o.y>H*.42){o.mask=false;o.n.innerHTML=pic("soyb");A.flo("짠!",x,o.y,"no");}
+      if(!o.bad&&TH.some(h=>h.x!==null&&Math.abs(o.y-H*(h.y+.06))<iw*.8&&Math.abs(x-h.x-W*.19)<W*.15)){gone(o);A.flo("냠!",x,o.y);A.tip.textContent="나무늘보: 잘 먹을게.";continue;}
       const by=base()+6;if(o.y+iw*.8>=by&&o.y<by+bw*.3&&Math.abs(x-bx)<bw*.56){gone(o);
         if(o.bad){combo=0;A.flo("으악!",x,by-20,"no");Snd.fx("yuck");A.hurt("낙타: …간장이야.");}
-        else{combo++;const m=combo>=30?3:combo>=15?2:1;Snd.fx("pop",1+Math.min(combo,20)*.03);A.flo(m>1?`+${m}`:"냠",x,by-20,m>1?"big":"");if(combo===15||combo===30)A.tip.textContent=`${combo}번 연속! 점수 ${m}배`;A.add(m);}
+        else{combo++;const m=o.g?10:combo>=30?3:combo>=15?2:1;Snd.fx("pop",1+Math.min(combo,20)*.03);if(o.g)Snd.fx("good");A.flo(m>1?`+${m}`:"냠",x,by-20,m>1?"big":"");if(!o.g&&(combo===15||combo===30))A.tip.textContent=`${combo}번 연속! 점수 ${m}배`;A.add(m);round();golden();}
         if(!A.on)return;continue;}
-      if(o.y>H){gone(o);if(!o.bad){combo=0;A.hurt("간식을 놓쳤다!");if(!A.on)return;}}}});
+      if(o.y>H){gone(o);if(!o.bad&&!o.g){combo=0;A.hurt("간식을 놓쳤다!");if(!A.on)return;}}}});
 };
 
 /* ───────── 정문: 놓친 문제 다시 풀기 ───────── */
@@ -1768,7 +1796,7 @@ SCREENS.guestroom=id=>{const G=S.game,[x,y,k,r]=GUESTAT[id];showBar(roomOf(id).h
 
 /* ───────── 선생님용 미니게임 연습: 주소 끝에 #games 를 붙이면 열린다. 저장하지 않는다 ───────── */
 const PRACTICE=location.hash==="#games";
-const PLAY=[["이름표 짝 맞추기","gate",next=>cardGame(next,{r:0})],["물웅덩이 피해 가기","duck",puddle],["파파라치","sloth",paparazzi],["밤낚시","owl",fishing],["물컵 야바위","camel",cups],["어흥 연습","lion",roar],["징검다리 건너기","elephant",stones],["거울 조각 맞추기","elephant",mirror],["카멜레온 찾기","cham",hide],["봉투 열고 글자 맞추기","gate",(next,R,id)=>openSealed(()=>{stage.innerHTML="";nameGame(next,R,id);},R,id)],["팻말 닦기","gate",wipe],["오락실: 나원장을 찾아라","gate",mole],["오락실: 간식 받기","gate",snack],["결말 보기","gate",ending]];
+const PLAY=[["이름표 짝 맞추기","gate",next=>cardGame(next,{r:0})],["물웅덩이 피해 가기","duck",puddle],["파파라치","sloth",paparazzi],["밤낚시","owl",fishing],["물컵 야바위","camel",cups],["어흥 연습","lion",roar],["징검다리 건너기","elephant",stones],["거울 조각 맞추기","elephant",mirror],["카멜레온 찾기","cham",hide],["봉투 열고 글자 맞추기","gate",(next,R,id)=>openSealed(()=>{stage.innerHTML="";nameGame(next,R,id);},R,id)],["팻말 닦기","gate",wipe],["오락실: 나원장을 찾아라","gate",mole],["오락실: 황금 알바생 찾기","gate",snack],["결말 보기","gate",ending]];
 SCREENS.practice=()=>{showBar(null);Snd.hush(false);Snd.duck(false);Snd.bgm("zoo");
   const s=el("screen practice",`<div class="in scroll"><h2>미니게임 연습</h2><p>선생님용 화면이에요. 기록은 저장하지 않아요.</p><div class="plist"></div></div>`);
   PLAY.forEach((g,i)=>$(".plist",s).append(btn(["org","grn","yel"][i%3]+" small",g[0],()=>go("play",i))));stage.append(s);};
