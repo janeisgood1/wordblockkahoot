@@ -470,6 +470,7 @@ input:focus{outline:4px solid var(--yel)}
 .practice{background:var(--teal2)}.practice .in{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:calc(12px + var(--st)) 18px calc(14px + var(--sb));color:#fff;text-align:center}.practice h2{font-size:27px;font-weight:900}.practice p{font-size:16px;font-weight:700}
 .plist{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;margin-top:8px}.plist .btn{font-size:18px;min-height:74px;padding:6px 8px;line-height:1.250;word-break:keep-all}
 .plist .btn:not(.red){color:var(--navy)}
+.keys button{flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding-bottom:12px}.keys em{font-style:normal;font-weight:900;font-size:22px;color:var(--navy);background:#fff;border-radius:8px;padding:0 8px;line-height:1.300}
 
 /* 장면 전환, 가로 안내 */
 #wipe{position:absolute;inset:0;z-index:50;pointer-events:none;background:var(--red);transform:translateX(-110%)}
@@ -608,7 +609,7 @@ const Snd=(()=>{
     news(o,t){[0,.12,.24].forEach((d,i)=>{osc(o,"square",i===2?1175:880,t+d,i===2?.4:.1,.12);osc(o,"triangle",i===2?587:440,t+d,i===2?.4:.1,.2);});},
     click(o,t){noi(o,"highpass",3500,t,.03,.6);osc(o,"square",1500,t,.04,.2,700);noi(o,"highpass",2500,t+.08,.05,.8);osc(o,"triangle",2100,t+.08,.22,.22);},
     block(o,t){osc(o,"triangle",300,t,.16,.8,170);osc(o,"sine",600,t,.1,.4,320);[1568,2093,2637,3136].forEach((f,i)=>osc(o,"sine",f,t+.22+i*.07,.35,.12));},
-    pad(o,t,i){const f=[262,330,392,523][i];osc(o,"triangle",f,t,.55,.6);osc(o,"sine",f*2,t,.4,.2);osc(o,"square",f,t,.08,.1);},
+    pad(o,t,i){const f=[523.25,659.25,783.99,1046.5][i];osc(o,"triangle",f,t,1,.75);osc(o,"sine",f*2,t,.6,.22);osc(o,"sine",f*3,t,.3,.1);osc(o,"sine",f/2,t,.7,.2);},
     step(o,t){noi(o,"lowpass",420,t,.07,.4);},
     warn(o,t){osc(o,"square",1046,t,.09,.18);osc(o,"square",1397,t+.1,.16,.18);},
     bub(o,t){osc(o,"sine",260+Math.random()*260,t,.07,.16,700);},
@@ -1307,7 +1308,7 @@ const sneak=(next,R,id)=>{
 /* ───────── 음악실: 멜로디 따라 치기 ───────── */
 const melody=(next,R,id)=>{
   const C=CONFIG.melody,lens=S.game.emergency?C.lengths.slice(0,1):C.lengths,K=[["#E5352B","○"],["#FFD23F","△"],["#43C96F","□"],["#2E7DD1","☆"]];
-  const s=game(id,"melo",`<div class="rule">멜로디 따라 치기</div><div class="dots">${dots(lens.length,0)}</div><div class="say">준비…</div><div class="keys">${K.map(([c,m],i)=>`<button data-i="${i}" style="--c:${c}"><b>${m}</b></button>`).join("")}</div>`,null);
+  const s=game(id,"melo",`<div class="rule">멜로디 따라 치기</div><div class="dots">${dots(lens.length,0)}</div><div class="say">준비…</div><div class="keys">${K.map(([c,m],i)=>`<button data-i="${i}" style="--c:${c}"><b>${m}</b><em>${["도","미","솔","도'"][i]}</em></button>`).join("")}</div>`,null);
   const ks=[...s.querySelectorAll(".keys button")],say=$(".say",s);let stg=0,seq=[],k=0,fails=0,listen=false;
   const hit=(i,ms)=>{ks[i].classList.add("lit");Snd.fx("pad",i);after(ms,()=>ks[i].classList.remove("lit"));};
   const play=()=>{listen=false;k=0;say.textContent="잘 보세요!";const gap=620/C.speed;seq.forEach((n,i)=>after(600+i*gap,()=>hit(n,gap*.65)));after(700+seq.length*gap,()=>{listen=true;say.textContent="이제 따라 누르세요!";});};
