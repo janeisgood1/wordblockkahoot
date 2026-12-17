@@ -50,7 +50,7 @@ const CONFIG = {
   sneak:      { speed: 1.25 },                           // 도서관 살금살금
   gymSeconds: 10,                                        // 강당 카드 한 장의 시간(초)
   melody:     { speed: 1.1, lengths: [4, 5, 6] },        // 음악실 멜로디: 단계별 음 개수
-  beaker:     { speed: 1.5, success: 3 },                // 과학실 수상한 용액: 만들 용액 개수(초록, 분홍, 보라)
+  beaker:     { speed: 1.9, success: 3, failPass: 6 },   // 과학실 수상한 용액: 만들 용액 개수(초록, 분홍, 보라), 통과시킬 실패 횟수
   chase:      { speed: 1.15, seconds: 40 }               // 각리스퀘어 추격전: 달리는 시간(초)
 };
 
@@ -1340,23 +1340,25 @@ PEOPLE.pinky={...PEOPLE.principal,skin:"#FF8FBF"};
 const BEARD=`<path d="M42 112C36 150 46 182 64 196L70 214L84 208L100 234L116 208L130 214L136 196C154 182 164 150 158 112C144 132 122 128 100 128S56 132 42 112Z" fill="#8A5BD1" ${SC}/><path d="M68 148C68 166 72 180 78 190M100 146V206M132 148C132 166 128 180 122 190" fill="none" stroke="#C6A8F2" stroke-width="5" stroke-linecap="round"/><path d="M100 114C86 100 58 104 44 124C64 126 86 132 100 124C114 132 136 126 156 124C142 104 114 100 100 114Z" fill="#6B3FB0" ${SC} stroke-width="5"/>`;
 PEOPLE.beardy={...PEOPLE.principal,face:BEARD};PEOPLE.ruined={...PEOPLE.afro,skin:"#FF8FBF",face:BEARD};
 const POTS=[
-  {name:"초록 용액",c:"#43C96F",say:"빨간 점선 안에서 멈추세요",boss:["살살… 부탁하네.","그, 그만!"],bad:"afro",oops:"머리가… 뽀글뽀글?!"},
+  {name:"초록 용액",c:"#43C96F",say:"콸콸 졸졸! 점선 안에서 멈추세요",boss:["살살… 부탁하네.","그, 그만!"],bad:"afro",oops:"머리가… 뽀글뽀글?!"},
   {name:"분홍 용액",c:"#FF8FBF",say:"거품 조심! 일찍 떼고 멈추세요",boss:["거품이… 나는데?","왜 더 올라와!"],bad:"pinky",oops:"얼굴이… 분홍색?!"},
   {name:"보라 용액",c:"#8A5BD1",say:"움직이는 점선에 맞춰 멈추세요",boss:["조금만 더~","더! 더~!"],bad:"beardy",oops:"수염이… 자랐다?!"}];
 const beaker=(next,R,id)=>{
   const C=CONFIG.beaker,need=tries(C.success),s=game(id,"beak",`<div class="rule">수상한 용액 만들기</div><div class="dots">${dots(need,0)}</div><div class="boss"><div class="who"></div>${svg("0 0 200 120",`<g fill="#6EC6F2" stroke="#1B2A3A" stroke-width="5"><path d="M24 40C12 60 12 72 24 74S36 60 24 40Z"/><path d="M176 30C164 50 164 62 176 64S188 50 176 30Z"/><path d="M182 78C172 94 172 104 182 106S192 94 182 78Z"/></g>`).replace("<svg","<svg class=\"sweat\"")}</div><div class="bossay"></div><div class="glass">${svg("0 0 200 260",`<defs><clipPath id="bk"><path d="M34 20V222C34 238 42 244 56 244H144C158 244 166 238 166 222V20Z"/></clipPath></defs><path d="M34 20V222C34 238 42 244 56 244H144C158 244 166 238 166 222V20Z" fill="rgba(255,255,255,.8)"/><g clip-path="url(#bk)"><rect class="liq" x="30" y="244" width="140" height="230" fill="#43C96F"/><g class="foam">${[38,60,84,108,132,156].map((x,i)=>`<circle cx="${x}" cy="${i%2?-2:3}" r="${i%2?15:12}" fill="#fff" stroke="#FF8FBF" stroke-width="4"/>`).join("")}</g><rect class="band" x="30" y="90" width="140" height="30" fill="rgba(255,210,63,.55)" stroke="#E5352B" stroke-width="5" stroke-dasharray="10 7"/></g><path d="M22 18H178M34 20V222C34 238 42 244 56 244H144C158 244 166 238 166 222V20" fill="none" ${CS}/><path d="M34 70H54M34 110H54M34 150H54M34 190H54" ${CS} stroke-width="5"/>`)}</div><div class="say">준비…</div><button class="btn red hold">꾹 누르면 차오릅니다</button>`,"mini");
   const liq=$(".liq",s),foam=$(".foam",s),band=$(".band",s),say=$(".say",s),hold=$(".hold",s),boss=$(".boss",s),who=$(".who",s),sweat=$(".sweat",s),talkb=$(".bossay",s),glass=$(".glass",s);pf(hold);
   let ok=0,fails=0,v=0,vel=0,mid=.6,size=.17,t=0,down=false,on=false,touched=false,face="principal",score=[];
-  const P=()=>POTS[ok%POTS.length],rate=()=>.36*C.speed*(1+ok*.15);
+  const P=()=>POTS[ok%POTS.length],rate=()=>.36*C.speed*slow*(1+ok*.12)*(ok%3===0?1+.5*Math.sin(t*6):1);let slow=1;
   const look=f=>{face=f;who.innerHTML=chara(f);};
   const bossSay=x=>{if(talkb.textContent!==x)talkb.textContent=x;};
-  const at=()=>mid+(ok%3===2?Math.sin(t*1.9)*.11:0);
+  const at=()=>mid+(ok%3===2?Math.sin(t*2.8)*.1+Math.sin(t*4.7)*.05:0);
   const paint=()=>{const y=244-v*224,m=at();liq.setAttribute("y",y);foam.setAttribute("transform",`translate(0 ${y})`);band.setAttribute("y",244-(m+size/2)*224);band.setAttribute("height",size*224);
     const fear=clamp(v/Math.max(.2,m),0,1.2);sweat.style.opacity=clamp((fear-.45)*2.2,0,1);boss.style.transform=`translateX(${(fear*16).toFixed(1)}%)`+(fear>.75&&!calm()?` rotate(${(Math.sin(t*38)*1.6).toFixed(2)}deg)`:"");};
-  const fresh=()=>{v=vel=0;touched=false;size=[.16,.135,.14][ok%3];mid=ok%3===2?rnd(.52,.66):rnd(.5,.82);liq.setAttribute("fill",P().c);foam.style.display=ok%3===1?"":"none";paint();on=true;say.textContent=P().say;bossSay(P().boss[0]);};
-  const fail=()=>{const p=P();on=false;down=false;vel=0;hold.classList.remove("down");fails++;Snd.fx("blast");if(!calm())glass.classList.add("wob");popText(s,"펑!",redText);v=.05;paint();look(p.bad);bossSay(p.oops);say.textContent="너무 많이 넣었다!";
-    after(1900,()=>{glass.classList.remove("wob");if(fails>=CONFIG.miniFailPass)finale("이 정도면 됐다! 통과",whiteText);else fresh();});};
-  const judge=()=>{const d=(v-at())/(size/2);if(d>1){fail();return;}if(d<-1){say.textContent="조금 더! 다시 꾹 누르세요";return;}
+  const fresh=()=>{v=vel=0;touched=false;size=[.105,.11,.115][ok%3];mid=ok%3===2?rnd(.52,.66):rnd(.5,.82);liq.setAttribute("fill",P().c);foam.style.display=ok%3===1?"":"none";paint();on=true;say.textContent=P().say;bossSay(P().boss[0]);};
+  const miss=()=>{fails++;if(fails%2===0)slow*=.93;},again=()=>{glass.classList.remove("wob");if(fails>=C.failPass)finale("이 정도면 됐다! 통과",whiteText);else fresh();};
+  const short=()=>{on=false;vel=0;miss();Snd.fx("bad");popText(s,"모자라!",whiteText);bossSay("겨우 이만큼?");say.textContent="한 번에 맞춰야 해요! 처음부터";after(1300,again);};
+  const fail=()=>{const p=P();on=false;down=false;vel=0;hold.classList.remove("down");miss();Snd.fx("blast");if(!calm())glass.classList.add("wob");popText(s,"펑!",redText);v=.05;paint();look(p.bad);bossSay(p.oops);say.textContent="너무 많이 넣었다!";
+    after(1900,again);};
+  const judge=()=>{const d=(v-at())/(size/2);if(d>1){fail();return;}if(d<-1){short();return;}
     const pc=Math.round(100-Math.abs(d)*30);on=false;score.push(pc);Snd.fx("good");popText(s,pc+"%"+(pc>=95?"!!":""),pc>=95?yelText:whiteText);$(".dots",s).innerHTML=dots(need,ok+1);say.textContent=P().name+" 완성!";bossSay(pc>=95?"완벽해!":"휴… 살았다.");
     after(1200,()=>{ok++;if(ok>=need)finale("용액 완성!");else{look("principal");fresh();}});};
   // 성공해도 통과해도 마지막은 펑!
@@ -1365,10 +1367,10 @@ const beaker=(next,R,id)=>{
       const sm=el("smoke",svg("0 0 360 640",[[60,120,90],[190,70,100],[310,150,95],[30,300,100],[170,260,130],[330,330,110],[80,470,120],[220,450,130],[340,520,100],[40,620,90],[190,620,110]].map(([x,y,r],i)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${["#E9D9FF","#FFD9EA","#D8F5E1"][i%3]}"/>`).join("")).replace("<svg","<svg preserveAspectRatio=\"xMidYMid slice\""));s.append(sm);after(1500,()=>sm.remove());
       say.innerHTML=score.length?`그래도 완성! 평균 정확도 <b class="hot">${Math.round(score.reduce((a,b)=>a+b,0)/score.length)}%</b>`:"그래도 완성!";
       after(2300,()=>{talkb.remove();gameOver(s,next,text,f);});});};
-  hold.addEventListener("pointerdown",e=>{e.preventDefault();if(!on)return;down=touched=true;hold.classList.add("down");try{hold.setPointerCapture(e.pointerId);}catch(x){}});
+  hold.addEventListener("pointerdown",e=>{e.preventDefault();if(!on||touched)return;down=touched=true;hold.classList.add("down");try{hold.setPointerCapture(e.pointerId);}catch(x){}});
   const up=()=>{if(!down)return;down=false;hold.classList.remove("down");if(on&&ok%3!==1)judge();};
   ["pointerup","pointercancel","lostpointercapture"].forEach(k=>hold.addEventListener(k,up));look("principal");fresh();on=false;say.textContent="준비…";
-  infoPanel(s,`<h2>수상한 용액 만들기</h2><p>버튼을 <b>꾹 누르면</b> 용액이 차오릅니다.<br><b>빨간 점선 안</b>에서 손을 떼세요.<br><b class="hot">용액마다 성질이 달라요!</b><br>넘치면… 나교장이 책임집니다.</p>`,"시작",()=>{fresh();let bub=0;Loop.update=dt=>{t+=dt;if(!on)return;
+  infoPanel(s,`<h2>수상한 용액 만들기</h2><p>버튼을 <b>꾹 누르면</b> 용액이 차오릅니다.<br><b>빨간 점선 안</b>에서 손을 떼세요.<br><b class="hot">기회는 한 번! 나눠 누를 수 없어요.</b><br>넘치면… 나교장이 책임집니다.</p>`,"시작",()=>{fresh();let bub=0;Loop.update=dt=>{t+=dt;if(!on)return;
     if(down){vel=rate();bub+=dt;if(bub>.12){bub=0;Snd.fx("bub");}}
     else if(vel){if(ok%3===1){vel*=Math.exp(-dt*4.5);if(vel<.02){vel=0;paint();judge();return;}}else vel=0;} // 분홍: 손을 떼도 더 오른다
     v+=vel*dt;if(touched&&v>at()-size*.9)bossSay(P().boss[1]);if(v>=1.020)fail();else paint();};});
