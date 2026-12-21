@@ -537,6 +537,7 @@ input:focus{outline:4px solid var(--yel)}
 .meter .lives{display:flex;gap:4px}.meter .lives i{width:30px;height:27px;fill:#E5352B}.meter .lives i.off{fill:#5b6672}.meter .lives i.lost{animation:bounce .5s}.meter .lives svg{width:100%;height:100%;display:block}
 .arcend .who{text-align:center;font-weight:900;font-size:20px}.arcend .big svg{width:100%;display:block}.arcend p{font-size:18px}.arcend .cap{font-size:16px}.arcend .row{display:flex;gap:8px}.arcend .row .btn{flex:1}
 .btn.arcade small{font-size:15px;opacity:.8;margin-left:6px}
+.talk .word{display:block;margin-top:8px;padding:8px 10px;border-radius:12px;background:#FFD23F;color:#1B2A3A;font-size:26px;font-weight:900;text-align:center}
 
 /* 장면 전환, 가로 안내 */
 #wipe{position:absolute;inset:0;z-index:50;pointer-events:none;background:var(--red);transform:translateX(-110%)}
@@ -942,7 +943,7 @@ const LID=svg("0 0 260 150",`<defs><linearGradient id="ld" x1="0" x2="1" y2=".5"
 /* ───────── 대사: [누구, 글, (보여 줄 때 할 일)] ───────── */
 function talk(lines,done){
   let i=0;const t=el("talk");over.append(t);
-  const show=()=>{const[id,text,fn]=lines[i];if(fn)fn();const pic=id===null?"":id==="memo"?`<div class="memo">${food("cutlet")}</div>`:`<div class="pic">${id==="turkey"?svg("10 0 200 200",inner(bird(1))):id==="chicken"?svg("10 0 200 200",inner(hen(1))):chara(id,"0 0 200 200")}</div>`,name=id===null?"사건 기록":id==="memo"?"쪽지":id==="turkey"?"칠면조":id==="chicken"?"닭":PEOPLE[id].name;
+  const show=()=>{const[id,text,fn]=lines[i];if(fn)fn();const pic=id===null?"":id==="memo"?`<div class="memo">${food("cutlet")}</div>`:`<div class="pic">${id==="turkey"?svg("10 0 200 200",inner(bird(1))):id==="chicken"?svg("10 0 200 200",inner(hen(1))):chara(id,"0 0 200 200")}</div>`,name=id===null?"사건 기록":id==="memo"?"쪽지":id==="turkey"?"칠면조 turkey":id==="chicken"?"닭":PEOPLE[id].name;
     t.innerHTML=`<div class="box">${pic}<div class="who ${id===null?"nar":""}">${name}</div>${text}<div class="more">탭하면 계속 ▶</div></div>`;if(id==="turkey"&&i)Snd.fx("gobble");if(id==="chicken")Snd.fx("cluck");};
   show();t.addEventListener("click",()=>{Snd.fx("tap");if(++i<lines.length)show();else{t.remove();done&&done();}});
 }
@@ -1324,7 +1325,7 @@ SCREENS.chase=(arg={})=>{ // arg.hall 이 있으면 추격 없이 복도만 달�
     shadow(i.l,z,.22);spr("shield",i.l,b,z,.62,0,al);}
   function catchHen(){got=true;grab=.5;gx=tx;gz=gap;tx=ox;gap+=AWAY;bonus=0;items=[];nextRow=dist;safe=Math.max(safe,.6);$(".ck",s).classList.add("got");
     Snd.fx("shield");Snd.fx("cluck");for(let k=0;k<10;k++)parts.push({x:px+rnd(-.4,.4),y:rnd(.5,1.200),z:ZP+.2,vx:rnd(-1.600,1.600),vy:rnd(.8,2.400),vz:rnd(-.5,1),r:.08,c:"#fff",a:1.200,feather:true});
-    pop("닭 잡았다!",yelText);after(1250,()=>{if(run)pop("다음은 칠면조!",whiteText);});}
+    pop("닭 잡았다!",yelText);after(1250,()=>{if(run)pop("다음은 TURKEY!",whiteText);});}
   const HEART=`<svg viewBox="0 0 40 36"><path d="M20 34C8 25 2 18 2 11C2 5 7 2 11 2C15 2 18 4 20 8C22 4 25 2 29 2C33 2 38 5 38 11C38 18 32 25 20 34Z" stroke="${NV}" stroke-width="4" stroke-linejoin="round"/></svg>`;
   function hearts(){if(!endless)return;const L=$(".lives",s);L.innerHTML=Array.from({length:A.lives},(_,i)=>`<i class="${i<lives?"":"off"}">${HEART}</i>`).join("");if(lives<A.lives){const h=L.children[lives];h&&h.classList.add("lost");}}
   function gameOverRun(){run=false;items=[];Snd.bgm(null,.25);const m=Math.floor(dist),old=S.best?S.best.m:0,rec=m>old;if(rec)S.best={m,name:S.game&&S.game.name||""};Store.save();Snd.fx(rec?"win":"bad");
@@ -1338,7 +1339,7 @@ SCREENS.chase=(arg={})=>{ // arg.hall 이 있으면 추격 없이 복도만 달�
   if(hall)after(8000,()=>{if(!SP)arg.done();}); // 그림 준비가 안 되어도 멈추지 않게
   loadSprites().then(sp=>{if(!s.isConnected)return;SP=sp;size();Loop.update=update;
     if(hall){Snd.fx("news");s.append(el("news",`<span>${esc(NEWS[hall])}</span>`),el("hallskip","탭하면 건너뛰기"));let gone=false;const out=()=>{if(!gone){gone=true;arg.done();}};after(250,()=>s.addEventListener("click",out));after(3300,out);return;}
-    const v=el("veil"),p=el("panel",`${endless?`<h2>오락실 추격전</h2><p>하트 ${A.lives}개가 다 없어질 때까지<br><b class="hot">몇 m</b>나 달릴 수 있을까?</p>`:`<h2>두 마리를 잡아라!</h2><p class="duo"><span>${svg("30 0 160 260",inner(hen(1)))}<b>1. 닭</b></span><span>${svg("0 0 220 260",inner(bird(1)))}<b>2. 칠면조</b></span></p>`}<p><b>좌우 탭</b>이나 <b>밀기</b>로 길을 옮기고,<br><b class="hot">위로 밀면 점프!</b></p><div class="how three"><div class="no"><span class="pics">${svg("0 0 140 110",flyArt(1))}</span>X 파리<br>피하기</div><div class="no"><span class="pics">${svg("0 0 120 120",THINGS.cone[1])}${svg("0 0 140 90",THINGS.peel[1])}</span>X 장애물<br>피하기</div><div class="yes"><span class="pics">${svg("0 0 120 100",THINGS.shield[1])}</span>O 식판<br>먹기</div></div><p>바닥 장애물은 <b>뛰어넘을 수</b> 있어요.<br>식판은 <b>한 번</b> 막아 줘요.</p>`);
+    const v=el("veil"),p=el("panel",`${endless?`<h2>오락실 추격전</h2><p>하트 ${A.lives}개가 다 없어질 때까지<br><b class="hot">몇 m</b>나 달릴 수 있을까?</p>`:`<h2>두 마리를 잡아라!</h2><p class="duo"><span>${svg("30 0 160 260",inner(hen(1)))}<b>1. 닭</b></span><span>${svg("0 0 220 260",inner(bird(1)))}<b>2. 칠면조<br>turkey</b></span></p>`}<p><b>좌우 탭</b>이나 <b>밀기</b>로 길을 옮기고,<br><b class="hot">위로 밀면 점프!</b></p><div class="how three"><div class="no"><span class="pics">${svg("0 0 140 110",flyArt(1))}</span>X 파리<br>피하기</div><div class="no"><span class="pics">${svg("0 0 120 120",THINGS.cone[1])}${svg("0 0 140 90",THINGS.peel[1])}</span>X 장애물<br>피하기</div><div class="yes"><span class="pics">${svg("0 0 120 100",THINGS.shield[1])}</span>O 식판<br>먹기</div></div><p>바닥 장애물은 <b>뛰어넘을 수</b> 있어요.<br>식판은 <b>한 번</b> 막아 줘요.</p>`);
     p.append(btn("red","추격 시작",()=>{v.remove();run=true;nextRow=0;hearts();Snd.bgm("chase",.15);Snd.fx("gobble");}));v.append(p);v.style.zIndex=20;s.append(v);});
 };
 addEventListener("keydown",e=>{if(SCREENS.chaseKey)SCREENS.chaseKey(e);});
@@ -1507,7 +1508,9 @@ const reopen=(next,R,id)=>{
     const w=Y.list[Y.idx];U.head=`재수사 ${Y.idx+1} / ${Y.list.length} · ${roomOf(w.id).name}`;
     askOnce(U,QTYPE[w.id],QUESTIONS[w.id][w.i],G.rooms[w.id].opts[w.i],Y.idx+1>=Y.list.length?"재수사 마치기":"다음 증거",ok=>{Y.idx++;if(ok)Y.ok++;Store.save();step();});};step();
 };
-const chasePhase=next=>SCREENS.chase({done:next});
+/* 달리기 전에 칠면조가 영어 이름을 알려 준다. 이름을 맞힌 뒤라 여기서 처음 말해도 된다 */
+const chasePhase=(next,R,id)=>{showBar("각리스퀘어");Snd.duck(false);Snd.bgm("sneak");stage.append(el("screen",sceneArt(id||"square",true)));Snd.fx("gobble");
+  talk([["turkey","고르고르! 나는 <b class='hot'>turkey</b>!<span class='word'>turkey = 칠면조</span>"],["principal","칠면조가 영어로 <b class='hot'>turkey</b>였군!"],["turkey","맞아, 나는 <b class='hot'>turkey</b>! 잡을 수 있으면 잡아 봐!"]],()=>{stage.innerHTML="";SCREENS.chase({done:next});});};
 
 /* ───────── 체포 ───────── */
 const arrest=(next,R,id)=>{showBar("각리스퀘어");Snd.duck(false);Snd.bgm("sneak");let miss=0;
