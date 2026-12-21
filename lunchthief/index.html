@@ -46,14 +46,14 @@ const CONFIG = {
   },
 
   // 미니게임. speed는 빠르기입니다. 어려우면 1.0으로 낮추고, 더 어렵게 하려면 조금씩 올리세요.
-  strawberry: { speed: 1.6, seconds: 75, tricks: true }, // 급식실 딸기 받기: 한 판 시간(초). 너무 어려우면 tricks를 false로 (딸기 폭풍과 장난 끄기)
-  lock:       { speed: 1.8, success: 5, failPass: 9, pass: 80 }, // 진로실 자물쇠: 성공 횟수, 통과시킬 실패 횟수, 성공으로 칠 정확도(%)
-  sneak:      { speed: 1.25, warn: .35, fake: .4, walk: 13 }, // 도서관 살금살금: ! 뒤 여유(초), 속임수 확률, 걷는 시간(초)
+  strawberry: { speed: 1.3, seconds: 75, tricks: true }, // 급식실 딸기 받기: 한 판 시간(초). 너무 어려우면 tricks를 false로 (딸기 폭풍과 장난 끄기)
+  lock:       { speed: 1.5, success: 5, failPass: 9, pass: 75 }, // 진로실 자물쇠: 성공 횟수, 통과시킬 실패 횟수, 성공으로 칠 정확도(%)
+  sneak:      { speed: 1.25, warn: .5, fake: .25, walk: 11 }, // 도서관 살금살금: ! 뒤 여유(초), 속임수 확률, 걷는 시간(초)
   gymSeconds: 10,                                        // 강당 카드 한 장의 시간(초)
-  melody:     { speed: 1.6, lengths: [6, 8, 10] },       // 음악실 멜로디: 단계별 음 개수 (건반 6개)
+  melody:     { speed: 1.25, lengths: [4, 5, 6], keys: 4 }, // 음악실 멜로디: 단계별 음 개수, 건반 수(4 또는 6)
   arcade:     { ramp: 60, lives: 3 },                   // 오락실 추격전: 최고 속도까지 걸리는 초, 하트 수
-  beaker:     { speed: 1.9, success: 3, failPass: 6 },   // 과학실 수상한 용액: 만들 용액 개수(초록, 분홍, 보라), 통과시킬 실패 횟수
-  chase:      { speed: 1.15, seconds: 56, first: 26 }    // 각리스퀘어 추격전: 달리는 시간(초). first 초에 닭을 잡고, 끝에 칠면조를 잡는다
+  beaker:     { speed: 1.5, success: 3, failPass: 6 },   // 과학실 수상한 용액: 만들 용액 개수(초록, 분홍, 보라), 통과시킬 실패 횟수
+  chase:      { speed: 1.02, seconds: 56, first: 26 }    // 각리스퀘어 추격전: 달리는 시간(초). first 초에 닭을 잡고, 끝에 칠면조를 잡는다
 };
 
 /* 문제
@@ -539,6 +539,10 @@ input:focus{outline:4px solid var(--yel)}
 .btn.arcade small{font-size:15px;opacity:.8;margin-left:6px}
 .talk .word{display:block;margin-top:8px;padding:8px 10px;border-radius:12px;background:#FFD23F;color:#1B2A3A;font-size:26px;font-weight:900;text-align:center}
 
+/* 용의자 명단, 건반 4개 */
+.panel.suspects{padding:16px 16px 20px;gap:10px}.sus{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sus div{background:#fff;border:3px solid var(--navy);border-radius:14px;padding:6px 4px 8px;display:flex;flex-direction:column;align-items:center}.sus svg{width:68px;height:68px}.sus b{font-size:22px;font-weight:900;line-height:1.15}.sus span{font-size:15px;font-weight:700}
+.keys.k4{grid-template-columns:repeat(2,1fr)}
+
 /* 장면 전환, 가로 안내 */
 #wipe{position:absolute;inset:0;z-index:50;pointer-events:none;background:var(--red);transform:translateX(-110%)}
 #wipe.run{animation:wipe .56s ease-in-out}
@@ -1003,13 +1007,20 @@ function lunchBar(node){const G=S.game;node.innerHTML=POPULAR.map((f,i)=>`<div c
 function popText(s,text,f=whiteText,stay){const n=el("pop"+(stay?" stay":""),f(text,"0 0 360 80",stay?54:42,180,56));s.append(n);if(!stay)after(950,()=>n.remove());return n;}
 function infoPanel(s,html,label,fn){const v=el("veil"),p=el("panel",html);p.append(btn("red",label,()=>{v.remove();fn();}));v.append(p);v.style.zIndex=20;v.addEventListener("pointerdown",e=>e.stopPropagation());s.append(v);return v;}
 
+/* ───────── 용의자 명단: 처음에 영어 이름을 배운다. 범인이 누구인지는 말하지 않는다 ───────── */
+const SUSPECTS=[["monkey","원숭이",`<g stroke="#1B2A3A" stroke-width="4"><circle cx="18" cy="50" r="13" fill="#F2C08A"/><circle cx="82" cy="50" r="13" fill="#F2C08A"/><circle cx="50" cy="48" r="33" fill="#8A5530"/><ellipse cx="50" cy="60" rx="25" ry="21" fill="#F2C08A"/></g><path d="M39 67Q50 77 61 67" fill="none" stroke="#1B2A3A" stroke-width="4" stroke-linecap="round"/><g fill="#1B2A3A"><circle cx="39" cy="44" r="4.500"/><circle cx="61" cy="44" r="4.500"/><circle cx="46" cy="57" r="2"/><circle cx="54" cy="57" r="2"/></g>`],
+["donkey","당나귀",`<g stroke="#1B2A3A" stroke-width="4" stroke-linejoin="round"><path d="M32 40Q14 22 22 4Q40 12 42 32Z" fill="#8C98A6"/><path d="M68 40Q86 22 78 4Q60 12 58 32Z" fill="#8C98A6"/><path d="M28 42Q28 24 50 24Q72 24 72 42L68 70H32Z" fill="#8C98A6"/><ellipse cx="50" cy="76" rx="25" ry="17" fill="#F1EDE4"/><path d="M42 26Q50 8 58 26L50 40Z" fill="#3D4856"/></g><g fill="#1B2A3A"><circle cx="38" cy="48" r="4.500"/><circle cx="62" cy="48" r="4.500"/><circle cx="42" cy="72" r="3"/><circle cx="58" cy="72" r="3"/></g><path d="M42 83Q50 88 58 83" fill="none" stroke="#1B2A3A" stroke-width="3.500" stroke-linecap="round"/>`],
+["turkey","칠면조",`<g stroke="#1B2A3A" stroke-width="4"><g fill="#E5802F"><ellipse cx="17" cy="56" rx="13" ry="10"/><ellipse cx="83" cy="56" rx="13" ry="10"/><circle cx="24" cy="32" r="13"/><circle cx="76" cy="32" r="13"/></g><g fill="#FFD23F"><circle cx="40" cy="17" r="13"/><circle cx="60" cy="17" r="13"/></g><circle cx="50" cy="56" r="32" fill="#8E4A24"/><circle cx="50" cy="50" r="20" fill="#7FC4D6"/><path d="M42 54H58L50 65Z" fill="#FFB22E" stroke-linejoin="round"/><path d="M55 60Q64 70 57 78Q50 72 55 60Z" fill="#E5352B" stroke-width="3"/></g><g fill="#1B2A3A"><circle cx="43" cy="46" r="4"/><circle cx="57" cy="46" r="4"/></g>`],
+["rabbit","토끼",`<g stroke="#1B2A3A" stroke-width="4"><ellipse cx="35" cy="24" rx="10" ry="22" fill="#fff"/><ellipse cx="65" cy="24" rx="10" ry="22" fill="#fff"/><circle cx="50" cy="62" r="31" fill="#fff"/></g><g fill="#FFB3BE"><ellipse cx="35" cy="25" rx="4" ry="14"/><ellipse cx="65" cy="25" rx="4" ry="14"/><circle cx="31" cy="69" r="6"/><circle cx="69" cy="69" r="6"/></g><g fill="#1B2A3A"><circle cx="39" cy="57" r="4.500"/><circle cx="61" cy="57" r="4.500"/><path d="M45 66H55L50 71Z"/></g><path d="M50 71V76M42 77Q46 81 50 76Q54 81 58 77" fill="none" stroke="#1B2A3A" stroke-width="3.500" stroke-linecap="round"/>`]];
+function suspects(label,done){const p=el("panel suspects",`<h2>용의자 명단</h2><p>범인은 <b class="hot">이 넷 중 하나!</b><br>영어 이름을 기억하세요.</p><div class="sus">${SUSPECTS.map(a=>`<div>${svg("0 0 100 100",a[2])}<b>${a[0]}</b><span>${a[1]}</span></div>`).join("")}</div>`);
+  p.append(btn("red",label,()=>{closeVeil();done&&done();}));openVeil(p);}
 /* ───────── 오프닝 ───────── */
 SCREENS.opening=()=>{const G=S.game;G.at="opening";Store.save();showBar(null);Snd.duck(false);Snd.bgm("sneak");
   const s=el("screen opening",HALL()+`<div class="shade"></div><div class="evid"></div>`);stage.append(s);
   const ev=$(".evid",s),show=(a,gone)=>{ev.innerHTML=`<div class="${gone?"poof":""}">${food(a)}</div>${DISH}`;};
   const story=()=>{const ls=[[null,"사건 1일째.\n치킨이 사라졌다. 전교생이 침묵했다.",()=>{show("chicken",true);Snd.fx("whisk");}],[null,"사건 2일째.\n떡볶이가 사라졌다. 전교생이 울부짖었다.",()=>{show("tteok",true);Snd.fx("whisk");}],
       ["principal","떡볶이는… 선을 넘었지.\n너를 급식 수사대에 임명한다!",()=>{ev.innerHTML="";}],["principal","범인은 하루에 딱 한 가지, <b class='hot'>제일 맛있는 메뉴만</b> 훔쳐 간다. 빈 식판에는 숫자 쪽지를 남기고."]];
-    talk(ls,()=>{G.at="map";Store.save();go("map");});};
+    talk(ls,()=>suspects("기억했어요!",()=>{G.at="map";Store.save();go("map");}));};
   const p=el("panel namer",`<h2>수사대원 이름</h2><p>신입 탐정의 이름을 적어 주세요.</p><input type="text" maxlength="10" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="이름" aria-label="이름"><p class="err"></p>`);
   const inp=$("input",p),ok=()=>{const n=inp.value.trim();if(!n){$(".err",p).textContent="이름을 적어야 임명장이 나옵니다.";return;}G.name=n;Store.save();inp.blur();p.remove();story();};
   p.append(btn("red","임명장 받기",ok));inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)ok();});
@@ -1026,6 +1037,7 @@ SCREENS.map=()=>{
     `<span class="no">${i+1}</span>${done?'<span class="ok">해결</span>':""}${cur?`<span class="pin">${chara("player","20 10 160 145")}</span>`:""}<div class="art">${svg("0 0 100 100",done?FOOD[r.food]:ROOMART[r.id])}</div><div class="nm">${r.name}</div>`,"button");
     c.style.gridColumn="span "+r.span;if(cur||CONFIG.testMode)bindTap(c,()=>open(r));$(".traymap",s).append(c);});
   $(".row",s).append(now?btn("red",now.name+(/[실]$|교실$/.test(now.name)?"로":now.name==="각리스퀘어"?"로":"으로")+" 출동",()=>open(now)):btn("red","Exit Ticket 보기",()=>go("ticket")));
+  if(!G.solved.includes("science"))$(".row",s).append(btn("small","용의자 보기",()=>suspects("닫기")));
   stage.append(s);
   if(checkEmergency())talk([["principal","급식 시간이 얼마 안 남았다!"]],()=>{});
 };
@@ -1203,18 +1215,27 @@ SCREENS.chase=(arg={})=>{ // arg.hall 이 있으면 추격 없이 복도만 달�
   const P=(x,y,z)=>{const p=ZP/z;return[cx+(x-px*.3)*LW*p,hor+FH*p-y*UH*p,p];};
   const quad=(a,b,d,e,f)=>{c.fillStyle=f;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.lineTo(d[0],d[1]);c.lineTo(e[0],e[1]);c.closePath();c.fill();};
   const near=()=>ZP*FH/(H-hor)*.92;
-  /* 파리는 한 번에 한 마리만 날아온다. 바닥 장애물은 6초 뒤부터 나오고, 피할 길이 늘 하나는 있다 */
+  /* 피할 길이 늘 바로 옆에 있다.
+     고깔·바나나는 파리와 같이 나올 때 양 끝 길에만 놓고, 두 길을 막을 때는 가운데를 비운다.
+     두 길이 막히는 줄 다음에는 더 쉬었다가 다음 줄이 온다. 파리가 노릴 길은 날아오는 순간에 aim()이 정한다 */
   function addRow(){
     const v=speed(),at=dist+v*2.900;
     if(!got&&t+2.900>T1-.6){nextRow=dist+v*.2;return;} // 닭을 잡는 순간은 길을 비워 둔다
     rowN++;
     if(t+2.900>TOTAL-.6)return;
-    const ln=shuffle([-1,0,1]),block=l=>items.push({k:Math.random()<.5?"cone":"peel",l,S:at,low:true}),wall=t>6&&!lastWall&&Math.random()<.24;lastWall=wall;
-    if(wall){block(ln[0]);block(ln[2]);} // 두 길을 막는 줄
-    else{items.push({k:"fly",l:ln[0],S:at,fly:true,D:v*1.050/CONFIG.chase.speed});if(t>6&&Math.random()<lerp(.45,.8,PR()))block(ln[2]);}
-    if(rowN%(endless?9:4)===0&&!shield&&!items.some(i=>i.k==="shield"))items.push({k:"shield",l:ln[1],S:at});
-    nextRow=dist+v/CONFIG.chase.speed*(endless?Math.max(.5,lerp(1.250,.74,PR())-Math.max(0,t-A.ramp)*.004):lerp(1.250,.86,PR()));
+    const any=()=>shuffle([-1,0,1])[0],block=l=>items.push({k:Math.random()<.5?"cone":"peel",l,S:at,low:true}),r=t>6?Math.random():1,k=PR();let two=false;
+    const sec=endless?Math.max(.5,lerp(1.250,.74,k)-Math.max(0,t-A.ramp)*.004):lerp(1.350,1.05,k);
+    if(r<.17&&!lastWall){block(-1);block(1);two=lastWall=true;}
+    else{lastWall=false;if(r<.32)block(any());
+      else{items.push({k:"fly",l:any(),S:at,fly:true,D:v*1.050/CONFIG.chase.speed});if(r<.32+lerp(.25,.45,k)){const o=Math.random()<.5?-1:1;block(o);items.find(i=>i.fly&&i.S===at).l=-o;two=true;}}}
+    const wait=v/CONFIG.chase.speed*sec*(two?1.300:1);
+    if(rowN%(endless?9:4)===0&&!shield&&!items.some(i=>i.k==="shield"))items.push({k:"shield",l:any(),S:at+wait*.45});
+    nextRow=dist+wait;
   }
+  // 파리는 주로 학생이 있는 길을 노리되, 바로 옆 길 하나는 꼭 비운다
+  function aim(i){const o=items.find(x=>x.low&&x.S===i.S);if(!o){if(Math.random()<.75)i.l=lane;}else i.l=lane===0&&Math.random()<.75?0:-o.l;}
+  // 바닥의 빨간 표시는 바로 다음 줄만 보여 준다. 여러 줄이 겹치면 세 길이 다 막힌 것처럼 보인다
+  const front=i=>!items.some(o=>(o.fly||o.low)&&!o.done&&o.S<i.S-.01);
   const zOf=i=>{const d=i.S-dist;if(i.fly){const u=d/i.D;return u>0?ZP+gap*Math.min(1,u):ZP+d;}return ZP+d;};
   function pop(text,f=whiteText,stay){const n=el("pop"+(stay?" stay":""),f(text,"0 0 360 80",stay?58:44,180,56));s.append(n);if(!stay)after(950,()=>n.remove());return n;}
   function hit(i){
@@ -1252,8 +1273,8 @@ SCREENS.chase=(arg={})=>{ // arg.hall 이 있으면 추격 없이 복도만 달�
       const inc=items.filter(i=>i.fly&&!i.done&&i.S-dist>i.D*.9).sort((a,b)=>a.S-b.S)[0];
       const target=inc&&inc.S-dist<inc.D*1.750?inc.l:Math.sin(t*1.100)*.9;tx+=(target-tx)*Math.min(1,dt*7);
       items.forEach(i=>{const d=i.S-dist;
-        if(i.fly&&!i.warn&&d<i.D*1.550){i.warn=true;thr=.62;if(Math.random()<.75&&!items.some(o=>o.S===i.S&&o!==i&&o.l===lane))i.l=lane;} // 주로 학생이 있는 길을 노린다
-        if(i.fly&&!i.out&&d<=i.D){i.out=true;thr=.12;Snd.fx("buzz");if(Math.random()<.3)Snd.fx(got?"gobble":"cluck");}
+        if(i.fly&&!i.warn&&d<i.D*1.550){i.warn=true;thr=.62;}
+        if(i.fly&&!i.out&&d<=i.D){i.out=true;aim(i);thr=.12;Snd.fx("buzz");if(Math.random()<.3)Snd.fx(got?"gobble":"cluck");}
         if(!i.done&&d<=0){i.done=true;if(Math.abs(px-i.l)<.56&&!(i.low&&jy>.2)){i.hit=true;hit(i);}}});
       items=items.filter(i=>!i.hit&&zOf(i)>near());
       if(!fast&&t>=TOTAL-10){fast=true;Snd.rate(1.160);pop("거의 다 잡았다!",yelText);}
@@ -1318,9 +1339,9 @@ SCREENS.chase=(arg={})=>{ // arg.hall 이 있으면 추격 없이 복도만 달�
   const wingF=()=>Math.floor(performance.now()/45)%2?"f0":"f1";
   function thing(i,z,d){const al=clamp((FAR-z)/6,0,1);
     if(i.fly){const u=clamp(d/i.D,0,1),y=lerp(.42,1.400,u)+Math.sin(dist*1.900)*.09;
-      if(d>0){const[a,b,p]=P(i.l,0,ZP+.02);c.strokeStyle="#E5352B";c.lineWidth=5;c.globalAlpha=.85;c.beginPath();c.ellipse(a,b,LW*.4*(1.300-u*.4),LW*.12*(1.300-u*.4),0,0,7);c.stroke();c.globalAlpha=1;}
+      if(d>0&&front(i)){const[a,b,p]=P(i.l,0,ZP+.02);c.strokeStyle="#E5352B";c.lineWidth=5;c.globalAlpha=.85;c.beginPath();c.ellipse(a,b,LW*.4*(1.300-u*.4),LW*.12*(1.300-u*.4),0,0,7);c.stroke();c.globalAlpha=1;}
       const X=lerp(i.l,tx,u*u)+Math.sin(dist*1.300)*.16*u;shadow(X,z,.22);spr(wingF(),X,y,z,.72);return;}
-    if(i.low){if(d>0&&d<9.500){const[a,b,p]=P(i.l,0,ZP+.02),u=d/9.500;c.strokeStyle="#E5352B";c.lineWidth=5;c.globalAlpha=.85;c.beginPath();c.ellipse(a,b,LW*.4*(.9+u*.4),LW*.12*(.9+u*.4),0,0,7);c.stroke();c.globalAlpha=1;}shadow(i.l,z,.34);spr(i.k,i.l,0,z,i.k==="cone"?.66:.42,0,al);return;}
+    if(i.low){if(d>0&&d<9.500&&front(i)){const[a,b,p]=P(i.l,0,ZP+.02),u=d/9.500;c.strokeStyle="#E5352B";c.lineWidth=5;c.globalAlpha=.85;c.beginPath();c.ellipse(a,b,LW*.4*(.9+u*.4),LW*.12*(.9+u*.4),0,0,7);c.stroke();c.globalAlpha=1;}shadow(i.l,z,.34);spr(i.k,i.l,0,z,i.k==="cone"?.66:.42,0,al);return;}
     const b=.26+Math.sin(dist*.5)*.08,[a,y,p]=P(i.l,b+.32,z);if(q>0){const r=LW*.5*p,g=c.createRadialGradient(a,y,1,a,y,r);g.addColorStop(0,"rgba(255,250,190,.95)");g.addColorStop(1,"rgba(255,240,120,0)");c.fillStyle=g;c.fillRect(a-r,y-r,r*2,r*2);}
     shadow(i.l,z,.22);spr("shield",i.l,b,z,.62,0,al);}
   function catchHen(){got=true;grab=.5;gx=tx;gz=gap;tx=ox;gap+=AWAY;bonus=0;items=[];nextRow=dist;safe=Math.max(safe,.6);$(".ck",s).classList.add("got");
@@ -1425,10 +1446,10 @@ const sneak=(next,R,id)=>{
 
 /* ───────── 음악실: 멜로디 따라 치기 ───────── */
 const melody=(next,R,id)=>{
-  const C=CONFIG.melody,lens=S.game.emergency?C.lengths.slice(0,1):C.lengths,K=[["#E5352B","○"],["#FF8A2B","◇"],["#FFD23F","△"],["#43C96F","□"],["#2E7DD1","☆"],["#8E5BD6","♡"]];
-  const s=game(id,"melo",`<div class="rule">멜로디 따라 치기</div><div class="dots">${dots(lens.length,0)}</div><div class="say">준비…</div><div class="keys">${K.map(([c,m],i)=>`<button data-i="${i}" style="--c:${c}"><b>${m}</b><em>${["도","레","미","솔","라","도'"][i]}</em></button>`).join("")}</div>`,null);
+  const C=CONFIG.melody,lens=S.game.emergency?C.lengths.slice(0,1):C.lengths,KI=(C.keys||6)===4?[0,2,3,5]:[0,1,2,3,4,5],K6=[["#E5352B","○"],["#FF8A2B","◇"],["#FFD23F","△"],["#43C96F","□"],["#2E7DD1","☆"],["#8E5BD6","♡"]],K=KI.map(i=>K6[i]);
+  const s=game(id,"melo",`<div class="rule">멜로디 따라 치기</div><div class="dots">${dots(lens.length,0)}</div><div class="say">준비…</div><div class="keys k${K.length}" data-ki="${KI.join("")}">${K.map(([c,m],i)=>`<button data-i="${i}" style="--c:${c}"><b>${m}</b><em>${["도","레","미","솔","라","도'"][KI[i]]}</em></button>`).join("")}</div>`,null);
   const ks=[...s.querySelectorAll(".keys button")],say=$(".say",s);let stg=0,seq=[],k=0,fails=0,listen=false;
-  const hit=(i,ms)=>{ks[i].classList.add("lit");Snd.fx("pad",i);after(ms,()=>ks[i].classList.remove("lit"));};
+  const hit=(i,ms)=>{ks[i].classList.add("lit");Snd.fx("pad",KI[i]);after(ms,()=>ks[i].classList.remove("lit"));};
   const play=()=>{listen=false;k=0;say.textContent="잘 보세요!";const gap=620/C.speed;seq.forEach((n,i)=>after(600+i*gap,()=>hit(n,gap*.65)));after(700+seq.length*gap,()=>{listen=true;say.textContent="이제 따라 누르세요!";});};
   const start=()=>{seq=[];while(seq.length<lens[stg]){const n=Math.random()*K.length|0;if(seq.length>1&&seq[seq.length-1]===n&&seq[seq.length-2]===n)continue;seq.push(n);}play();};
   ks.forEach((b,i)=>b.addEventListener("pointerdown",()=>{if(!listen)return;hit(i,220);
