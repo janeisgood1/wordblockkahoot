@@ -1959,8 +1959,8 @@ SCREENS.guestroom=id=>{const G=S.game,[x,y,k,r]=GUESTAT[id];showBar(roomOf(id).h
   $(".back",s).append(btn("","지도로",()=>go("guests")));stage.append(s);};
 
 /* ───────── 선생님용 미니게임 연습: 주소 끝에 #games 를 붙이면 열린다. 저장하지 않는다 ───────── */
-const PRACTICE=location.hash==="#games"||!!window.DEMO;
-const PLAY=[["이름표 짝 맞추기","gate",next=>cardGame(next,{r:0})],["연잎 점프","duck",hop],["파파라치","sloth",paparazzi],["밤낚시","owl",fishing],["물컵 야바위","camel",cups],["사료통 정리","lion",feed],["징검다리 건너기","elephant",stones],["거울 조각 맞추기","elephant",mirror],["카멜레온 찾기","cham",hide],["봉투 열고 글자 맞추기","gate",(next,R,id)=>openSealed(()=>{stage.innerHTML="";nameGame(next,R,id);},R,id)],["팻말 닦기","gate",wipe],["손님 대작전","gate",()=>go("rally",null,false)],["결말 보기","gate",ending]];
+const PRACTICE=/^#(games|rally)$/.test(location.hash)||!!window.DEMO;
+const PLAY=[["손님 대작전","gate",()=>go("rally",null,false)],["이름표 짝 맞추기","gate",next=>cardGame(next,{r:0})],["연잎 점프","duck",hop],["파파라치","sloth",paparazzi],["밤낚시","owl",fishing],["물컵 야바위","camel",cups],["사료통 정리","lion",feed],["징검다리 건너기","elephant",stones],["거울 조각 맞추기","elephant",mirror],["카멜레온 찾기","cham",hide],["봉투 열고 글자 맞추기","gate",(next,R,id)=>openSealed(()=>{stage.innerHTML="";nameGame(next,R,id);},R,id)],["팻말 닦기","gate",wipe],["결말 보기","gate",ending]];
 SCREENS.practice=()=>{showBar(null);Snd.hush(false);Snd.duck(false);Snd.bgm("zoo");
   const s=el("screen practice",`<div class="in scroll"><h2>미니게임 연습</h2><p>선생님용 화면이에요. 기록은 저장하지 않아요.</p><div class="plist"></div></div>`);
   PLAY.forEach((g,i)=>$(".plist",s).append(btn(["org","grn","yel"][i%3]+" small",g[0],()=>go("play",i))));stage.append(s);};
@@ -1972,7 +1972,7 @@ SCREENS.play=i=>{const[,id,fn]=PLAY[i],G=S.game=newGame();G.name="선생님";
 sndIcon();
 ["lion","mLand","bg_duck","mSky","gateSign","isleGray"].forEach(k=>{const i=new Image();i.src=picURL(k);});
 addEventListener("hashchange",()=>location.reload());
-if(PRACTICE){Store.save=()=>{};S.snd.bgm=S.snd.sfx=true;sndIcon();SCREENS.room=()=>go("practice",null,false);SCREENS.map=()=>go("practice",null,false);document.addEventListener("click",()=>Snd.unlock(),{capture:true,once:true});SCREENS.practice();}
+if(PRACTICE){Store.save=()=>{};S.snd.bgm=S.snd.sfx=true;sndIcon();SCREENS.room=()=>go("practice",null,false);SCREENS.map=()=>go("practice",null,false);document.addEventListener("click",()=>Snd.unlock(),{capture:true,once:true});if(location.hash==="#rally")SCREENS.play(0);else SCREENS.practice();}
 else SCREENS.title();
 requestAnimationFrame(frame);
 </script></body></html>
