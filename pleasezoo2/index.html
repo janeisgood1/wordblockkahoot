@@ -615,6 +615,8 @@ input{-webkit-user-select:text;user-select:text;width:100%;min-height:58px;font-
 .hopg .bank:before{content:"";position:absolute;left:-50%;width:100%;top:-7px;height:400px;border-radius:22px 22px 0 0;background:linear-gradient(#8FD87A 0 18px,#B98558 18px)}.hopg .bank img{position:absolute;width:34%;left:12%;bottom:4px}
 .hopg .dk{width:21%;transform-origin:0 0}.hopg .aim{position:absolute;left:0;top:0;width:26px;height:12px;margin:-6px 0 0 -13px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px #fff;z-index:2}.hopg .dk{z-index:3}
 .pw{position:absolute;left:18%;right:18%;top:calc(var(--top) + 66px);height:20px;border-radius:12px;background:#fff;box-shadow:var(--sh);padding:4px;overflow:hidden}.pw i{display:block;height:100%;width:0;border-radius:8px;background:linear-gradient(90deg,#4FAE7B,#F2B33D 60%,#E5524A)}
+/* 입장권 '더 볼 것': 문법 이름이 길어도 앞 글자는 한 줄로, 이름은 오른쪽에 맞춘다 */
+.ticket .r.wk>span{flex:none;white-space:nowrap;margin-right:10px}.ticket .r.wk>b{text-align:right}
 
 /* 옛날 브라우저: 새 브라우저에서는 아래 값이 쓰인다 */
 @supports(width:min(1px,2px)){.isle{--s:min(calc(var(--w)*37),calc(var(--h)*20.5))}.cupg{--cam:min(calc(var(--w)*60),calc(var(--h)*34))}}
